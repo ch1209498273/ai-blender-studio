@@ -1,4 +1,4 @@
 interface:
   display_name: "AI Blender Studio"
-  short_description: "用可复验的小样规划 Blender 工程、检查资源并生成预览"
-  default_prompt: "用 $ai-blender-studio 检查本机预算，运行共享网格小样，对比画面并交付可编辑示例。"
+  short_description: "黄昏雨巷，预览与可编辑 Blender 工程"
+  default_prompt: "请用 $ai-blender-studio 生成黄昏雨巷，给我一张实渲图和可编辑工程，保留现有作品。"

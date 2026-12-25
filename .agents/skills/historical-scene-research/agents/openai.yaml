@@ -1,4 +1,4 @@
 interface:
   display_name: "Historical Scene Research"
-  short_description: "把老照片、图纸和文献整理成分级的历史场景复原台账，标出推定"
-  default_prompt: "用 $historical-scene-research 按时代、地点与视角核验史料，并标出可见证据、推定和艺术补全。"
+  short_description: "用老照片与文字建一页分级台账，保留年代差和疑点"
+  default_prompt: "请用 $historical-scene-research 的黄鹤楼练习，分清主檐、顶层陈设与梯级的依据。"

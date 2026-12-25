@@ -12,6 +12,9 @@ $studio = ".agents/skills/ai-blender-studio/scripts/studio.py"
 $review = ".agents/skills/blender-shot-review/scripts/review.py"
 & $py $studio init --out runs
 & $py $studio doctor
+& $py $studio create --look dusk
+& $py $review --example
+& $py $review --example --eased
 & $py $studio demo
 & $py $studio audit runs/demo/shared.blend --track 1 49
 & $py $studio preview runs/demo/shared.blend --frames 1 2 3
@@ -24,10 +27,17 @@ $review = ".agents/skills/blender-shot-review/scripts/review.py"
 |---|---|---|
 |`init`|创建一套项目目录|原始素材、模型、材质、动画、灯光、镜头、空间分区、声音、后期、缓存和报告分开。现有文件保持原样|
 |`doctor`|读取 Blender 版本、内存、磁盘和显卡信息|资源容量用 MiB。系统线程与分配线程分开。仅监测单张可用的 NVIDIA 卡。不可监控时返回空值|
+|`create`|用 `--look dusk` 或 `--look day` 生成灯笼雨巷，实渲一帧并提取轨迹|打开 `runs/lantern-dusk` 或 `runs/lantern-day`。`camera` 是 73 个采样点的轨迹，可交给审片技能。工程被修改后另选新目录。|
 |`demo`|生成并重开独立网格与共享网格两个示例，实渲第 1 帧|在 `runs/demo` 下生成工程、生成记录与 comparison.json。改过示例请换一个 `--out`|
 |`audit`|只读检查一个可信工程的活动场景|对象、面数、共享关系、重复候选、材质、图片尺寸、模拟、修改器、依赖、加载和进程采样。可加 `--track 起帧 尾帧` 输出连续相机数据|
 |`preview`|先检查再预览|每次最多 8 帧，长边不超过 640，Cycles 12 采样，8 位 RGB PNG。默认 CPU。仅为检查用，不覆盖原工程设置|
 |`review.py`|分析 PNG、相机或影片|输入可组合。错误退出非零，提醒和通过均为零，区分 JSON 的 status|
+
+## 同一路径，不同的转弯
+
+[打开练习对照](https://ch1209498273.github.io/ai-blender-studio/try.html)。摄影机以每秒 0.8 米前进，转过 24°。用相同的平滑插值，将转弯从 0.5 秒延长到 2.75 秒，实测轨迹峰值从 71.83°/秒降为 13.09°/秒。拖动提示线只会改变标记范围。选择急转或缓转才会切换轨迹和实渲画面。
+
+曲线有 73 个采样点，包含第 3 秒的结束边界。两段动画在独立的雨巷场景里按相同轨迹渲染，各 72 帧、24 fps。为让切换时保持同一时刻，两版在一个静音视频中并排保存。启动器中的 `--example` 打印两组峰值，审片脚本使用 `--example --eased` 可单独查看缓转数据。
 
 ## 报告和复用
 

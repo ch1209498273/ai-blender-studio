@@ -11,7 +11,10 @@ import subprocess
 import tempfile
 import time
 
-import psutil
+try:
+    import psutil
+except ModuleNotFoundError:
+    psutil = None
 
 MIB = 1 << 20
 RAM_RESERVE = 6144
@@ -39,6 +42,10 @@ def blender_path(explicit=None):
         )
         if default.is_file():
             exe = default
+    if not exe and path == "blender" and sys.platform == "darwin":
+        installed = Path("/Applications/Blender.app/Contents/MacOS/Blender")
+        if installed.is_file():
+            exe = installed
     if not exe:
         raise ValueError("Blender 4.5 not found. Set BLENDER_EXE or use --blender PATH.")
     return Path(exe).resolve()
@@ -70,15 +77,75 @@ def gpu_snapshot():
         return None
 
 
+def available_memory():
+    """Total and available bytes. No pip install needed on Windows or Linux."""
+    if psutil:
+        mem = psutil.virtual_memory()
+        return mem.total, mem.available
+    if os.name == "nt":
+        import ctypes
+
+        m = (ctypes.c_ulonglong * 8)(64)
+        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(m):
+            raise ctypes.WinError()
+        return m[1], m[2]
+    if sys.platform.startswith("linux"):
+        fields = _proc_kib(Path("/proc/meminfo"))
+        return fields["MemTotal"] * 1024, fields["MemAvailable"] * 1024
+    raise ValueError("Install psutil in the project's Python environment to monitor available RAM.")
+
+
+def _proc_kib(path):
+    fields = {}
+    for row in path.read_text().splitlines():
+        key, _, suffix = row.partition(":")
+        words = suffix.split()
+        if len(words) == 2 and words[1] == "kB":
+            fields[key] = int(words[0])
+    return fields
+
+
+def peak_bytes(proc):
+    if psutil:
+        try:
+            mem = psutil.Process(proc.pid).memory_info()
+            return max(mem.rss, getattr(mem, "peak_wset", 0))
+        except psutil.NoSuchProcess:
+            return 0
+    if os.name == "nt":
+        import ctypes
+
+        # PROCESS_MEMORY_COUNTERS has two DWORDs then eight SIZE_T fields.
+        class Counters(ctypes.Structure):
+            _fields_ = [
+                ("size", ctypes.c_uint32),
+                ("faults", ctypes.c_uint32),
+                ("values", ctypes.c_size_t * 8),
+            ]
+
+        counters = Counters()
+        counters.size = ctypes.sizeof(counters)
+        handle = ctypes.c_void_p(int(proc._handle))
+        if ctypes.windll.psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.size):
+            return counters.values[0]
+        if proc.poll() is None:
+            raise ctypes.WinError()
+        return 0
+    try:
+        return _proc_kib(Path(f"/proc/{proc.pid}/status")).get("VmHWM", 0) * 1024
+    except (FileNotFoundError, ProcessLookupError):
+        return 0
+
+
 def snapshot(output):
-    ram = psutil.virtual_memory()
+    total, available = available_memory()
     system = os.getenv("SystemDrive", "") + "/"
     return dict(
         cpu=platform.processor() or platform.machine(),
         total_threads=os.cpu_count(),
         threads=THREADS,
-        ram=ram.total // MIB,
-        available=ram.available // MIB,
+        ram=total // MIB,
+        available=available // MIB,
         disk=shutil.disk_usage(output).free // MIB,
         system_disk=shutil.disk_usage(system).free // MIB,
         gpu=gpu_snapshot(),
@@ -128,6 +195,28 @@ def exclusive():
         yield
 
 
+def stop_reason(state, limits, peak):
+    """Report the actual measured limit, distinguishing missing telemetry from low VRAM."""
+    if peak > limits["ram"]:
+        return f"Blender peak RAM {peak} MiB exceeds the {limits['ram']} MiB job limit"
+    for label, key, reserve in (
+        ("RAM", "available", RAM_RESERVE),
+        ("Output disk", "disk", DISK_RESERVE),
+        ("System disk", "system_disk", SYSTEM_RESERVE),
+    ):
+        free = state[key]
+        if free < reserve:
+            return f"{label}: {free} MiB free, reserve {reserve} MiB"
+    if limits["gpu"]:
+        gpu = state["gpu"]
+        if not gpu:
+            return "Cannot read a single NVIDIA GPU. Check nvidia-smi or retry the preview on CPU"
+        free = gpu["total"] - gpu["used"]
+        if free < GPU_RESERVE:
+            return f"GPU: {free} MiB free, reserve {GPU_RESERVE} MiB"
+    return None
+
+
 def execute(exe, worker, config, log, limits, timeout=600):
     with tempfile.TemporaryDirectory(dir=log.parent) as scratch:
         cfg = Path(scratch) / "request.json"
@@ -154,25 +243,17 @@ def execute(exe, worker, config, log, limits, timeout=600):
         with log.open("ab") as stream:
             process = subprocess.Popen(cmd, stdout=stream, stderr=subprocess.STDOUT)
             try:
-                monitor = psutil.Process(process.pid)
                 while process.poll() is None:
-                    try:
-                        mem = monitor.memory_info()
-                        peak = max(peak, mem.rss // MIB, getattr(mem, "peak_wset", 0) // MIB)
-                    except psutil.NoSuchProcess:
-                        break
+                    peak = max(peak, peak_bytes(process) // MIB)
                     state = snapshot(log.parent)
                     gpu = state["gpu"]
                     if gpu:
                         device_peak = max(device_peak or 0, gpu["used"])
-                    if (
-                        peak > limits["ram"]
-                        or state["available"] < RAM_RESERVE
-                        or state["disk"] < DISK_RESERVE
-                        or state["system_disk"] < SYSTEM_RESERVE
-                        or (limits["gpu"] and (not gpu or gpu["total"] - gpu["used"] < GPU_RESERVE))
-                    ):
-                        raise RuntimeError("Resource reserve reached. Background job stopped.")
+                    reason = stop_reason(state, limits, peak)
+                    if reason:
+                        message = f"Background job stopped. {reason}."
+                        stream.write(("\n" + message + "\n").encode("utf-8"))
+                        raise RuntimeError(message)
                     if time.monotonic() - start > timeout:
                         raise RuntimeError("Background job timed out.")
                     try:

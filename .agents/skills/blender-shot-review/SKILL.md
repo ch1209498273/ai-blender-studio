@@ -1,6 +1,6 @@
 ---
 name: blender-shot-review
-description: 审看 Blender 一镜到底、走位预览、PNG 序列和成片，检查缺帧、破损、相邻重复、相机转速与焦距变化，以及交付视频的画幅、帧率和音轨。用户说镜头晕、抖动、需要补帧或需要核验输出时使用。
+description: 试跑内置相机急转示例，审看 Blender 一镜到底、走位预览、PNG 序列和成片，检查缺帧、破损、相邻重复、相机转速与焦距变化，以及交付视频的画幅、帧率和音轨。用户说镜头晕、抖动、需要补帧或需要核验输出时使用。
 license: GPL-3.0-or-later
 ---
 
@@ -9,6 +9,8 @@ license: GPL-3.0-or-later
 只读检查，定位到帧号后看真实画面。不要凭数值直接重写相机或启动渲染。
 
 解析本文件旁的 `scripts/review.py` 为绝对路径，以下用 `review.py` 代指。使用 Python 3.11+。按已有输入选择一种或组合多种检查。
+
+用户要求试用、内置练习或只提供本技能名时，运行 `python review.py --example`。无需联网、影片、Blender 或三方库。将同一转弯摊到更长时间可加 `--eased`，用[在线实渲对照](https://ch1209498273.github.io/ai-blender-studio/try.html)观察两条轨迹。用结果里的 fps、first、peaks 和 review_ranges 给出需要复看的帧、时间及原因，明确它是合成示例，随后可换成自己的 JSON、PNG 或视频。有真实输入时直接审查用户文件。只说“检查我的影片”但未提供文件时先找用户指定的输出或询问路径，不能拿示例代替。
 
 - **视频**需要 PATH 中的 ffprobe。用 `python review.py --movie film.mp4` 解码计数。有交付规格才加对应的 `--expect-size 1920 1080 --expect-frames 240 --expect-fps 24 --require-audio`，替换示例数字。时长和平均帧率不能证明恒定帧间隔或音画同步。
 - **PNG**需要 Pillow。用 `python review.py --sequence renders --start 1 --end 48 --digits 6`，对应 000001.png 至 000048.png，首尾均含。范围应来自交付计划，不能从现存文件倒推，否则会漏掉首尾缺帧。

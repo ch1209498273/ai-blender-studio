@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' blob:; img-src 'self' blob: data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="theme-color" content="#131615">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="镜头体检 · AI Blender Studio">
+  <meta property="og:description" content="用两次 24° 转弯看懂相机曲线。选取自己的 PNG 序列、相机轨迹或视频，文件留在浏览器中。">
+  <meta property="og:url" content="https://ch1209498273.github.io/ai-blender-studio/try.html">
+  <meta property="og:image" content="https://ch1209498273.github.io/ai-blender-studio/media/lantern-dusk.webp">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="description" content="用两次 24° 转弯看懂相机曲线。选取自己的 PNG 序列、相机轨迹或视频，文件留在浏览器中。">
+  <title>镜头体检 · AI Blender Studio</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="try.css">
+  <script defer src="shot.js"></script>
+  <script defer src="install.js"></script>
+  <script defer src="try.js"></script>
+</head>
+<body class="review">
+  <header class="mast"><div class="wrap mast-inner">
+    <a class="brand" href="index.html"><img src="mark.svg" width="37" height="37" alt="">AI Blender Studio</a>
+    <nav aria-label="Navigation"><a href="index.html" data-en="Film">看作品</a><a href="try.html" aria-current="location" data-en="Try review">镜头体检</a><a href="index.html#skills" data-en="Get Skills">使用 Skills</a><a href="https://github.com/ch1209498273/ai-blender-studio" target="_blank" rel="noopener">GitHub ↗</a></nav>
+    <div class="mast-end"><span class="version">v0.1.1</span><button id="language" type="button" aria-label="Switch to English"><span lang="zh">中</span><b>/</b><span lang="en">EN</span></button></div>
+  </div></header>
+  <main class="wrap">
+    <div class="intro">
+      <div><span class="index">BLENDER SHOT REVIEW</span>
+        <h1 data-en="Check your shot">镜头体检</h1>
+        <p data-en="Start with the sample or choose a file. Everything is processed in this browser.">先看内置示例，或直接选自己的文件。所有计算都在浏览器里完成，文件不会上传。</p>
+      </div>
+      <div class="intake">
+        <button id="choose" class="button" data-en="Choose local files">选择本地文件</button>
+        <input id="files" type="file" hidden multiple accept=".json,.png,.mp4,.mov,.webm,.m4v">
+        <span data-en="Camera JSON · PNG frames · Video">相机 JSON · PNG 序列 · 视频</span>
+      </div>
+    </div>
+    <div class="drop" id="drop">
+      <div class="topline"><strong id="file-title"></strong><button id="reset" type="button" data-en="Reset demo ↺">重置示例 ↺</button></div>
+      <p id="error" role="alert" hidden></p>
+      <div id="panel-camera">
+        <div class="readout">
+          <div id="demo">
+            <div class="turn-actions">
+              <button class="plain" id="play-demo" type="button">▶ 播放</button>
+              <div class="compare" role="group" aria-label="转弯时长 / Turn duration">
+                <button type="button" id="fast" aria-pressed="true" data-en="Fast · 0.5 s">急转 · 0.5 秒</button>
+                <button type="button" id="eased" aria-pressed="false" data-en="Slow · 2.75 s">缓转 · 2.75 秒</button>
+              </div>
+            </div>
+            <div class="screen-crop"><video id="turn" preload="auto" muted playsinline src="media/lantern-turn.mp4" aria-label="实渲转角练习 / Rendered camera turn"></video></div>
+            <div class="scrub"><input type="range" id="seek" aria-label="查看练习帧 / Scrub the example" min="1" max="72" value="1" step="1"><output for="seek" id="now">F1</output></div>
+            <p id="unsupported" hidden data-en="This browser cannot play the demo. The trajectory can still be inspected.">浏览器暂时无法播放练习片，仍可查看对应的相机轨迹。</p>
+          </div>
+          <div class="graph">
+            <div class="chart-head"><span data-en="Angular speed · °/s">相机转速 · 度/秒</span><span id="fps"></span></div>
+            <svg id="plot" viewBox="0 0 640 220" role="img" aria-label="相机转速曲线 / Angular speed"></svg>
+            <div class="axis"><span id="first"></span><span id="duration"></span><span id="last"></span></div>
+            <label for="limit"><span data-en="Review above">转速提示线</span><output id="limit-value" for="limit"></output></label>
+            <input type="range" min="5" max="100" step="1" value="20" id="limit">
+          </div>
+          <div class="diagnosis">
+            <div class="recommendation"><span id="badge"></span>
+              <h2 id="finding"></h2>
+              <p id="detail"></p>
+            </div>
+            <dl id="peaks"></dl>
+          </div>
+        </div>
+        <p class="hint" id="meaning"></p>
+      </div>
+      <div id="panel-frames" hidden>
+        <p id="processing" role="status"></p>
+        <form id="range">
+          <label><span data-en="Planned first frame">预计首帧</span><input type="number" min="0" step="1" required id="from"></label>
+          <label><span data-en="Planned last frame">预计尾帧</span><input type="number" min="0" step="1" required id="to"></label>
+          <button type="submit" class="plain" data-en="Recheck interval">重查范围</button>
+        </form>
+        <h2 id="summary"></h2><dl id="ranges"></dl>
+        <p class="hint" data-en="Check the intended first and last frames. The default spans only the files you chose. Duplicates mean identical file bytes when checksums are available.">请按交付计划填写首尾帧。默认范围只覆盖已选文件。重复项按相邻文件字节一致提示，停留镜头可能是有意的。</p>
+      </div>
+      <div id="panel-video" hidden>
+        <div class="readout">
+          <video id="local" muted playsinline controls preload="metadata"></video>
+          <div class="diagnosis"><span class="index" data-en="LOCAL VIDEO">本地视频</span><h2 id="video-info"></h2><p id="video-time"></p>
+            <button type="button" class="plain" id="stamp" data-en="Flag this moment">记录当前时间</button><ol id="notes"></ol>
+          </div>
+        </div>
+        <p class="hint" data-en="This reads dimensions and duration. Use the Codex skill for decoded frame counts and audio streams. A movie alone cannot tell us the original camera trajectory.">视频模式读取分辨率和时长，可记录复看时间。逐帧解码计数和音轨检查请用本地技能。仅凭视频不能取得原始相机轨迹。</p>
+      </div>
+      <div class="actions"><button type="button" id="copy-report" class="plain" data-en="Copy results">复制检查结果</button><span id="copied" role="status"></span>
+        <span class="muted" data-en="You can also drop files here">也可把文件拖放到这里</span>
+      </div>
+      <textarea id="manual" rows="6" aria-label="结果 / Results" readonly hidden></textarea>
+    </div>
+    <section class="use-now">
+      <div><h2 data-en="Take it into Codex">想在自己的项目里用？</h2>
+      <p data-en="Copy the request into Codex to set up project skills and run an example. No system-wide changes.">复制下方指令发给 Codex。它会在当前项目安装技能并试跑，不改全局设置。</p></div>
+      <button id="install" class="button" data-en="Copy Codex setup">复制安装并试用指令</button>
+      <a href="https://github.com/ch1209498273/ai-blender-studio/releases/latest/download/ai-blender-studio-skills.zip" class="plain" data-en="Download Skills ZIP ↓">下载技能包 ↓</a>
+      <span id="installed" role="status"></span>
+      <details><summary data-en="Show the exact request">展开查看将要复制的完整指令</summary><p id="request"></p></details>
+      <details><summary data-en="What files can I use?">没有 JSON？可以放哪些文件？</summary>
+        <p data-en="Ask the Blender skill to export a short camera track using audit --track. A JSON has fps and consecutive frames with frame, position [x,y,z], rotation [w,x,y,z] and lens in mm. Select numbered PNG files together. Use MP4, MOV or WebM if your browser supports the codec.">可直接选 MP4、MOV、WebM 视频，具体编码要浏览器支持。PNG 请一起选取带末尾帧号的图片。要检查相机转速，请让制作技能通过 audit --track 导出连续轨迹。JSON 需包含 fps 和 frames，每帧提供 frame、position [x,y,z]、rotation [w,x,y,z]、lens（毫米）。</p>
+      </details>
+    </section>
+  </main>
+</body>
+</html>

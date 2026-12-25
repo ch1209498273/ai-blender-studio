@@ -10,9 +10,14 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = set(
     """
+.github/workflows/checks.yml
 .gitattributes .gitignore LICENSE requirements.txt AGENTS.md README.md README.en.md
 SKILLS.md WORKFLOW.md CASE_STUDY.md CHANGELOG.md CONTRIBUTING.md NOTICE.md
 docs/index.html docs/style.css docs/studio.js docs/mark.svg docs/.nojekyll
+docs/try.html docs/try.js docs/try.css docs/shot.js docs/install.js
+start.py Start-Windows.cmd
+.agents/skills/ai-blender-studio/scripts/lantern.py
+.agents/skills/historical-scene-research/references/exercise.md
 tests/test_workflow.py tests/test_release.py tests/smoke_blender.py
 tools/check_release.py tools/showcase_sha256.json
 .agents/skills/ai-blender-studio/scripts/resources.py
@@ -28,8 +33,8 @@ for skill in ("ai-blender-studio", "blender-shot-review", "historical-scene-rese
         EXPECTED.add(f".agents/skills/{skill}/{part}")
 MEDIA = {
     name + ".webp"
-    for name in "copies shared gate hall north river steps street study thomson tower".split()
-} | {"wuchang-1871.mp4"}
+    for name in "copies shared lantern-day lantern-dusk gate hall north river steps street study thomson tower".split()
+} | {"wuchang-1871.mp4", "lantern-turn.mp4"}
 EXPECTED.update("docs/media/" + name for name in MEDIA)
 
 PRIVATE = re.compile(

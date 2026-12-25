@@ -31,6 +31,23 @@ class BudgetTests(unittest.TestCase):
         )
         self.needs = dict(ram=2048, gpu=1024, disk=600)
 
+    def test_guard_explains_the_actual_stop(self):
+        limits = resources.budget(self.state, self.needs)
+        why = resources.stop_reason
+        self.assertIsNone(why(self.state, limits, 1000))
+        self.assertIn("peak RAM", why(self.state, limits, limits["ram"] + 1))
+        for field, label in [
+            ("disk", "Output disk"),
+            ("system_disk", "System disk"),
+            ("available", "RAM"),
+        ]:
+            self.assertIn(label + ": 30 MiB", why({**self.state, field: 30}, limits, 1000))
+        self.assertIn(
+            "GPU: 92 MiB", why(dict(self.state, gpu=dict(total=8192, used=8100)), limits, 1000)
+        )
+        self.assertIn("nvidia-smi", why(dict(self.state, gpu=None), limits, 1000))
+        self.assertIsNone(why(dict(self.state, gpu=None), dict(limits, gpu=0), 1000))
+
     def test_shared_lock(self):
         with tempfile.TemporaryDirectory() as td, patch.object(
             resources.tempfile, "gettempdir", return_value=td

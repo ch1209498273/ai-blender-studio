@@ -1,6 +1,6 @@
 # 《1871：黄鹤楼下》制作手记
 
-[打开作品站](docs/index.html) · [播放 3 分 15 秒网页副本](docs/media/wuchang-1871.mp4) · [影片鸣谢](NOTICE.md)
+[打开作品站](https://ch1209498273.github.io/ai-blender-studio/) · [播放 3 分 15 秒网页副本](docs/media/wuchang-1871.mp4) · [影片鸣谢](NOTICE.md)
 
 我们想拍一个普通人走上黄鹤楼的早晨。近处先有铺子开门、擦肩而过的街坊、脚下的石路。等到屋檐让开，黄鹤楼才从民居后面升起来。
 

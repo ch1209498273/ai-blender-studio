@@ -9,17 +9,14 @@ from pathlib import Path
 import statistics
 import subprocess
 import sys
+import shutil
+import struct
+import zlib
 import tempfile
 
-try:
-    from PIL import Image, ImageChops, ImageStat
-    from resources import MIB, blender_path, budget, exclusive, execute, snapshot
-except ModuleNotFoundError as exc:
-    raise SystemExit(
-        f"Missing {exc.name}. Install Pillow and psutil into your Python environment."
-    ) from exc
+from resources import MIB, blender_path, budget, exclusive, execute, snapshot
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 TOOLS = Path(__file__).resolve().parent
 WORKER = TOOLS / "worker.py"
 PROJECT_FOLDERS = (
@@ -54,18 +51,63 @@ def save(path, payload):
     temp.replace(path)
 
 
+def preview_png(path):
+    """Validate the worker's own 8-bit RGB, non-interlaced Cycles output."""
+    if path.stat().st_size > 4 * MIB:
+        return False
+    data = path.read_bytes()
+    if not data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return False
+    i = 8
+    pixels = bytearray()
+    width = height = 0
+    while i + 12 <= len(data):
+        size, kind = struct.unpack_from(">I4s", data, i)
+        end = i + 8 + size
+        if (
+            end + 4 > len(data)
+            or zlib.crc32(data[i + 4 : end]) != struct.unpack_from(">I", data, end)[0]
+        ):
+            return False
+        chunk = data[i + 8 : end]
+        if i == 8 and kind != b"IHDR":
+            return False
+        if kind == b"IHDR":
+            if i != 8 or size != 13:
+                return False
+            width, height, depth, mode, c, f, interlace = struct.unpack(">IIBBBBB", chunk)
+            if not 0 < min(width, height) <= max(width, height) <= 640 or (
+                depth,
+                mode,
+                c,
+                f,
+                interlace,
+            ) != (8, 2, 0, 0, 0):
+                return False
+        elif kind == b"IDAT":
+            pixels.extend(chunk)
+        elif kind == b"IEND":
+            if size or end + 4 != len(data) or not pixels:
+                return False
+            dec = zlib.decompressobj()
+            stride = width * 3 + 1
+            raw = dec.decompress(pixels, stride * height + 1)
+            return (
+                dec.eof
+                and not dec.unused_data
+                and len(raw) == stride * height
+                and all(b <= 4 for b in raw[::stride])
+            )
+        i = end + 4
+    return False
+
+
 def valid_png(path, recorded):
     if not recorded or not path.is_file() or digest(path) != recorded:
         return False
     try:
-        with Image.open(path) as im:
-            if im.format != "PNG" or max(im.size) > 640:
-                return False
-            im.verify()
-        with Image.open(path) as im:
-            im.load()
-        return True
-    except (ValueError, OSError, SyntaxError):
+        return preview_png(path)
+    except (OSError, ValueError, struct.error, zlib.error):
         return False
 
 
@@ -308,7 +350,40 @@ def summary(report):
     }
 
 
+def create(exe, out, device, look):
+    """Create an original scene once; reuse the exact same render if still valid."""
+    root = out / ("lantern-" + look)
+    root.mkdir(parents=True, exist_ok=True)
+    src = root / "lantern.blend"
+    receipt = src.with_suffix(".generated.json")
+    if src.exists() and (
+        not receipt.exists() or json.loads(receipt.read_text())["sha256"] != digest(src)
+    ):
+        raise ValueError(
+            "Keeping your edited scene. Use preview on it, or choose a different --out."
+        )
+    report = process(
+        exe, src, out, [1], device, fixture=None if src.exists() else look, track=(1, 73)
+    )
+    result = summary(report)
+    image = Path(report["folder"]) / "000001.png"
+    # Keep a small, easy-to-find preview beside the .blend without clobbering edits.
+    dest = root / "preview.png"
+    if not dest.exists():
+        with dest.open("xb") as stream, image.open("rb") as source:
+            shutil.copyfileobj(source, stream)
+    result["image"] = str(dest if digest(dest) == digest(image) else image)
+    result["look"] = look
+    return result
+
+
 def demo(exe, out, device):
+    try:
+        from PIL import Image, ImageChops, ImageStat
+    except ImportError as exc:
+        raise ValueError(
+            "Install Pillow for the comparison, or run create for a dependency-free scene."
+        ) from exc
     root = out / "demo"
     root.mkdir(parents=True, exist_ok=True)
     results = {}
@@ -342,6 +417,7 @@ def main(argv=None):
     cli.add_argument("--version", action="version", version=VERSION)
     sub = cli.add_subparsers(dest="command", required=True)
     for name, desc in [
+        ("create", "Build an editable lantern alley and render one preview."),
         ("init", "Create project folders without overwriting files."),
         ("doctor", "Show Blender version and current resource headroom."),
         ("demo", "Build and render the two editable example files."),
@@ -354,7 +430,9 @@ def main(argv=None):
             cmd.add_argument(
                 "--blender", help="Blender executable; defaults to BLENDER_EXE or PATH."
             )
-        if name in {"preview", "demo"}:
+        if name == "create":
+            cmd.add_argument("--look", choices=("dusk", "day"), default="dusk")
+        if name in {"preview", "demo", "create"}:
             cmd.add_argument("--device", choices=("cpu", "optix"), default="cpu")
         if name in {"audit", "preview"}:
             cmd.add_argument("source", type=Path)
@@ -388,6 +466,8 @@ def main(argv=None):
         return result
     with exclusive():
         device = getattr(args, "device", "cpu").upper()
+        if args.command == "create":
+            return create(exe, out, device, args.look)
         if args.command == "demo":
             return demo(exe, out, device)
         return summary(
@@ -405,7 +485,7 @@ def main(argv=None):
 if __name__ == "__main__":
     try:
         response = main()
-        print(json.dumps(response, ensure_ascii=False, indent=2))
+        print(json.dumps(response, ensure_ascii=not sys.stdout.isatty(), indent=2))
         if response.get("status") == "blocked":
             sys.exit(1)
     except (OSError, ValueError, RuntimeError, KeyError, subprocess.SubprocessError) as err:

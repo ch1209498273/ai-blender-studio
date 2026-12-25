@@ -42,6 +42,14 @@ def check(root, device):
 
     invoke("doctor")
     options = ["--device", device]
+    scene = invoke("create", "--look", "dusk", *options)
+    require(Path(scene["image"]).is_file(), "No preview beside the editable file")
+    track = command(REVIEW, "--track", scene["camera"])
+    require(track["camera"]["last"] == 73, "Short camera path missing")
+    require(
+        invoke("create", "--look", "dusk", *options)["reused"] == [1],
+        "Example re-rendered on repeat",
+    )
     stats = invoke("demo", *options)
     require(stats["copies"]["status"] == "review", "Duplicate mesh not detected")
     require(stats["shared"]["status"] == "ok", "Unexpected warning for the shared mesh")

@@ -169,13 +169,38 @@ def check_movie(path):
     )
 
 
+def example_track(eased=False):
+    """Three seconds at 24 fps with a deliberately fast pan. No scene data."""
+    frames = []
+    for i in range(73):
+        span = 66 if eased else 12
+        u = max(0.0, min(1.0, (i - 36.5) / span + 0.5))
+        yaw = math.radians(24 * u * u * (3 - 2 * u))
+        frames.append(
+            dict(
+                frame=i + 1,
+                position=[0, i / 30, 1.6],
+                rotation=[math.cos(yaw / 2), 0, 0, math.sin(yaw / 2)],
+                lens=30,
+            )
+        )
+    return dict(fps=24, units_m=1, quaternion="wxyz", frames=frames)
+
+
 def run(argv=None):
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--sequence", type=Path)
     cli.add_argument("--start", type=int)
     cli.add_argument("--end", type=int)
     cli.add_argument("--digits", type=int, default=6)
-    cli.add_argument("--track", type=Path)
+    track = cli.add_mutually_exclusive_group()
+    track.add_argument("--track", type=Path)
+    track.add_argument(
+        "--example", action="store_true", help="Use the built-in synthetic camera move."
+    )
+    cli.add_argument(
+        "--eased", action="store_true", help="Spread the same example turn over 2.75 s."
+    )
     cli.add_argument("--origin", type=int, default=1, help="Frame corresponding to time zero.")
     cli.add_argument("--turn", type=number, default=20.0, help="Degrees per second.")
     cli.add_argument("--speed", type=number, default=2.2, help="Metres per second.")
@@ -186,8 +211,10 @@ def run(argv=None):
     cli.add_argument("--expect-size", type=int, nargs=2, metavar=("WIDTH", "HEIGHT"))
     cli.add_argument("--require-audio", action="store_true")
     args = cli.parse_args(argv)
-    if not any((args.sequence, args.track, args.movie)):
-        cli.error("Choose --sequence, --track or --movie.")
+    if args.eased and not args.example:
+        cli.error("--eased only applies to --example")
+    if not any((args.sequence, args.track, args.movie, args.example)):
+        cli.error("Choose --example, --sequence, --track or --movie.")
     if not args.movie and (
         args.expect_frames is not None
         or args.expect_fps is not None
@@ -216,8 +243,14 @@ def run(argv=None):
         errors.extend(k for k in ("missing", "corrupt", "format_changes") if seq[k])
         if seq["same_as_previous"]:
             warnings.append("Inspect repeated frames. Held poses can be intentional.")
-    if args.track:
-        trace = json.loads(args.track.read_text(encoding="utf-8-sig"))
+    if args.track or args.example:
+        trace = (
+            example_track(args.eased)
+            if args.example
+            else json.loads(args.track.read_text(encoding="utf-8-sig"))
+        )
+        if args.example:
+            result["example"] = "Synthetic 3 s " + ("eased" if args.eased else "fast") + " pan."
         result["camera"] = check_track(trace, args.turn, args.speed, args.lens, args.origin)
         if result["camera"]["review_ranges"]:
             warnings.append("Review the indicated moves at normal speed, including the approach.")
@@ -252,5 +285,5 @@ if __name__ == "__main__":
         subprocess.SubprocessError,
     ) as error:
         report = {"status": "blocked", "errors": [str(error)]}
-    print(json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False))
+    print(json.dumps(report, indent=2, ensure_ascii=not sys.stdout.isatty(), allow_nan=False))
     sys.exit(1 if report["status"] == "blocked" else 0)

@@ -1,16 +1,34 @@
-# AI Blender Studio · v0.1.0
+# AI Blender Studio · v0.1.1
 
 A small, inspectable workflow for AI-assisted Blender production. Three repository-scoped Codex skills cover scene planning and previews, shot review and historical research. The Python tools also run without an AI service.
 
-[中文](README.md) · [Setup](SKILLS.md) · [Workflow reference](WORKFLOW.md) · [Media and licensing](NOTICE.md)
+[Try shot review](https://ch1209498273.github.io/ai-blender-studio/try.html?lang=en) · [Get Codex prompts](https://ch1209498273.github.io/ai-blender-studio/?lang=en#skills) · [Download Skills ZIP](https://github.com/ch1209498273/ai-blender-studio/releases/latest/download/ai-blender-studio-skills.zip) · [Watch the film](https://ch1209498273.github.io/ai-blender-studio/?lang=en) · [中文](README.md) · [Workflow reference](WORKFLOW.md) · [Media and licensing](NOTICE.md)
 
-[![Yellow Crane Tower above the wall, a 3D interpretation](docs/media/study.webp)](docs/media/wuchang-1871.mp4)
+[![Yellow Crane Tower above the wall, a 3D interpretation](docs/media/study.webp)](https://ch1209498273.github.io/ai-blender-studio/?lang=en)
+
+## Try a skill before downloading the full repository
+
+Open the [skill picker](https://ch1209498273.github.io/ai-blender-studio/?lang=en#skills). Choose an exercise, select **First use**, copy the request and send it in your Codex project. It adds missing skills under `.agents/skills` in that project and runs one task. If the skill list has not refreshed, reopen Codex or ask it to read the corresponding SKILL.md directly.
+
+Prefer to run it yourself? Extract the [lightweight ZIP](https://github.com/ch1209498273/ai-blender-studio/releases/latest/download/ai-blender-studio-skills.zip) and use Python 3.11+ in the extracted folder. The Windows menu is in Chinese. The commands below work independently of that menu.
+
+```text
+python start.py --example
+python start.py --create dusk
+python start.py --install "path/to/your/project"
+```
+
+The first command flags frames 33–43 of a synthetic camera move using Python alone. The second requires Blender 4.5 LTS. Open `runs/lantern-dusk/lantern.blend` or its preview. Use `day` for a daylight version. The third command copies only the skills and preserves local edits. Use `python start.py --history` to make an editable worksheet. No system-wide installation. In a browser, [check a camera track, PNG sequence or local video](https://ch1209498273.github.io/ai-blender-studio/try.html?lang=en) without uploading files. Compare a 0.5 s turn with a 2.75 s turn using two Blender renders of the same path.
+
+|Dusk|Daylight|
+|---|---|
+|![Dusk](docs/media/lantern-dusk.webp)|![Daylight](docs/media/lantern-day.webp)|
 
 ## 1871 · Beneath the Yellow Crane Tower
 
 The camera starts at eye level in a market street in Wuchang, climbs four flights of wooden stairs and moves between two windows overlooking the Yangtze. One continuous shot, 195 seconds, 4,680 frames at 24 fps. This repository includes a [720p web edition with ambient sound](docs/media/wuchang-1871.mp4). The 1080p master, original assets and complete Blender project are private.
 
-Download the repository and open [docs/index.html](docs/index.html) locally. Switch to English at the top. Choose a chapter, compare the Blender model with John Thomson’s photograph, or try a prompt. The film is a historical interpretation. The flight layout and the count of 84 steps are production choices.
+Visit the [film page](https://ch1209498273.github.io/ai-blender-studio/?lang=en). Choose a chapter, compare the Blender model with John Thomson’s photograph, or try a prompt. The film is a historical interpretation. The flight layout and the count of 84 steps are production choices.
 
 ## Use the tools
 

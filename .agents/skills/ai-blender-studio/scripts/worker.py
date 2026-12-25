@@ -259,7 +259,11 @@ def configure_device(name):
 def main():
     if bpy.app.version[:2] != (4, 5):
         raise RuntimeError("This release targets Blender 4.5 LTS")
-    if args.get("fixture"):
+    if args.get("fixture") in {"day", "dusk"}:
+        import runpy
+
+        runpy.run_path(str(Path(__file__).with_name("lantern.py")))["build"](src, args["fixture"])
+    elif args.get("fixture"):
         fixture()
     start = time.perf_counter()
     if "FINISHED" not in bpy.ops.wm.open_mainfile(

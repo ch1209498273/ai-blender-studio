@@ -296,3 +296,45 @@ html:lang(en) .frame-cap {font-size:13px}
   html {scroll-behavior:auto}
   *,*::before,*::after {transition:none!important}
 }
+
+.tool-links,.modes,.alley{display:flex;align-items:center}
+.tool-links{flex-wrap:wrap;margin-top:25px;gap:17px 32px;font-size:15px}
+.tool-links a{font-weight:550;color:var(--rust)}
+.tool-links a:hover{text-decoration:underline;text-underline-offset:5px}
+.tool-links a.button{background:#212d27;color:#f5e8d5;height:46px}
+.modes{gap:5px;font:14px/1.2 var(--sans);flex-wrap:wrap}
+.modes button{padding:8px 13px;border-radius:3px;color:#c4c5c4}
+.modes button[aria-pressed=true]{background:#42473e;color:#fff6e5}
+.modes button:hover{color:white}
+#prompt{font:15px/1.82 var(--sans)}
+#copy-status{font-size:14px}
+#copy-status:empty{display:none}
+.command-foot{align-items:center;flex-wrap:wrap}
+#copy{border-radius:3px;background:#f2d2af;color:#191e19;padding:11px 15px;font-weight:550}
+#copy:hover{color:#191e19;background:#fff6e5}
+.alley{margin-top:40px;gap:22px}
+.alley[hidden]{display:none}
+.alley>div{width:34%;padding-right:2%}
+.alley h3{font:500 clamp(23px,2vw,34px)/1.4 var(--serif)}
+.alley p{font-size:15px;line-height:1.85;color:var(--dim);margin-top:14px}
+.alley button{position:relative;flex:1;min-width:0}
+.alley img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover}
+.alley span{position:absolute;bottom:10px;left:10px;font:14px var(--sans);padding:6px 10px;background:#18201fec;color:#fff4e3}
+.alley button[aria-pressed=true]{outline:2px solid var(--rust);outline-offset:4px}
+.alley button[aria-pressed=true] span::before{content:"✓  "}
+@media(max-width:800px){
+  .alley{flex-wrap:wrap;gap:21px 14px}
+  .alley>div{width:100%}
+  .alley span{padding:4px 6px;font-size:12px;left:4px;bottom:4px}
+  .tool-links{gap:14px 20px;font-size:14px}
+  .tool-links a.button{width:100%}
+  .modes button{padding-inline:10px}
+}
+
+#task{font:17px/1.8 var(--sans)}
+.command .request {font-size:14px;color:#ebceaf;margin:0;border:0;padding:0}
+.command .request summary{display:list-item;padding:0;cursor:pointer}
+.command .request summary:hover{color:white}
+#prompt{margin-top:12px;color:#c6cec8;font-size:14px}
+.command{gap:17px}
+@media(max-width:560px){#task{font-size:16px}.command-foot{gap:10px}}

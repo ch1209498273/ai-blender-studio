@@ -58,53 +58,43 @@
   }
   all("[data-variant]").forEach(button => button.addEventListener("click", () => showVariant(button.dataset.variant)));
 
-  const prompts = {
-    "ai-blender-studio": [
-      "检查本机资源，在独立目录生成网格共享小样，比较两份工程和渲染结果。保留可编辑文件。",
-      "Check local resources. Generate the mesh-sharing demo in its own folder, compare the files and renders, and keep both editable examples.",
-      "Blender 4.5 LTS · Python 3.11+ · Pillow · psutil"
-    ],
-    "blender-shot-review": [
-      "只读检查 docs/media/wuchang-1871.mp4，应为 1280×720、24 fps、4,680 帧并有音轨。区分技术结果和还要观看确认的事项。",
-      "Inspect docs/media/wuchang-1871.mp4 for 1280×720, 24 fps, 4,680 frames and audio. Report what still needs to be watched.",
-      "Python 3.11+ · ffprobe"
-    ],
-    "historical-scene-research": [
-      "根据网站旧影对照里的照片和文献，分级记录三层屋檐、顶层陈设和木梯级数的依据。不要把模型数字写成史实。",
-      "Use the photograph and sources in the archive to classify the evidence for the three tiers, upper-floor furnishings and the stair count. Keep model choices separate from historical facts.",
-      "Codex · 史料或图像",
-      "Codex · Historical sources or images"
-    ]
+  const needs = {
+    "ai-blender-studio": ["Blender 4.5 LTS · Python 3.11+"],
+    "blender-shot-review": ["Python 3.11+"],
+    "historical-scene-research": ["内含史料练习","Includes an exercise"]
   };
-  let currentSkill = "ai-blender-studio";
+  let currentSkill = "ai-blender-studio", installed = false, look = "dusk";
   function selectSkill(id) {
     currentSkill = id;
-    const entry = prompts[id];
     all("[data-skill]").forEach(btn => btn.setAttribute("aria-pressed", btn.dataset.skill === id));
-    $("#prompt").textContent = "$" + id + " " + entry[english ? 1 : 0];
-    $("#requirement").textContent = english && entry[3] ? entry[3] : entry[2];
+    all("[data-installed]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.installed === "yes") === installed));
+    all("[data-look]").forEach(b => b.setAttribute("aria-pressed", b.dataset.look === look));
+    $("#alley").hidden = id !== "ai-blender-studio";
+    $("#prompt").textContent = StudioInstall.prompt(id,english,installed,look);
+    $("#task").textContent = StudioInstall.prompt(id,english,true,look).slice(id.length+2);
+    $("#prompt-summary").textContent = installed ? t("查看指令","View request") : t("查看安装与执行指令","View setup and request");
+    $("#requirement").textContent = needs[id][english ? 1 : 0] || needs[id][0];
+    $("#copy-label").textContent = installed ? t("复制指令","Copy request") : t("复制安装并试用指令","Copy setup & try");
     $("#copy-status").textContent = "";
+    all("a[href^='try.html']").forEach(el=>el.href=english?"try.html?lang=en":"try.html");
   }
-  all("[data-skill]").forEach(btn => btn.addEventListener("click", () => selectSkill(btn.dataset.skill)));
-  $("#copy").addEventListener("click", async () => {
-    const text = $("#prompt").textContent;
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(text);
-      ok = true;
-    } catch {
-      const selection = window.getSelection();
-      const range = document.createRange();
-      range.selectNodeContents($("#prompt"));
-      selection.removeAllRanges();
-      selection.addRange(range);
-      try { ok = document.execCommand("copy"); } catch { /* Leave selected for manual copy. */ }
-      if (ok) selection.removeAllRanges();
-    }
-    if ($("#prompt").textContent === text) {
-      $("#copy-status").textContent = ok ? t("已复制", "Copied") : t("已选中，请手动复制", "Selected. Copy manually.");
-    }
+  all("[data-skill]").forEach(btn => btn.onclick = () => selectSkill(btn.dataset.skill));
+  all("[data-installed]").forEach(b => b.onclick = () => {
+    installed = b.dataset.installed === "yes";
+    selectSkill(currentSkill);
   });
+  all("[data-look]").forEach(b => b.onclick = () => {
+    look = b.dataset.look;
+    selectSkill(currentSkill);
+  });
+  $("#copy").addEventListener("click", async () => {
+    const prompt = $("#prompt"), text = prompt.textContent;
+    const ok = await StudioInstall.copy(text,prompt);
+    if (prompt.textContent === text) $("#copy-status").textContent = ok ?
+      t("已复制。在 Codex 打开目标项目，粘贴并发送。","Copied. Paste and send in your Codex project.") :
+      t("已选中，请手动复制","Selected. Copy manually.");
+  });
+  selectSkill(currentSkill);
 
   const localized = all("[data-en]").map(el => [el, el.innerHTML]);
   const labels = all("[data-label-en]").map(el => [el, el.getAttribute("aria-label")]);
@@ -142,4 +132,5 @@
   window.addEventListener("scroll", updateNav, {passive: true});
   window.addEventListener("resize", updateNav);
   updateNav();
+  if (new URLSearchParams(location.search).get("lang")==="en") $("#language").click();
 })();

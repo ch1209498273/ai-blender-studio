@@ -2,6 +2,10 @@
 import hashlib
 from html.parser import HTMLParser
 import json
+import os
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 import re
 import sys
@@ -73,7 +77,7 @@ class ReleaseTests(unittest.TestCase):
                         self.assertTrue(dest.is_file())
 
     def test_skill_entry_points(self):
-        scripts = (DOCS / "studio.js").read_text(encoding="utf-8")
+        scripts = (DOCS / "install.js").read_text(encoding="utf-8")
         self.assertEqual(len(set(self.page.skills)), 3)
         for name in self.page.skills:
             base = ROOT / ".agents" / "skills" / name
@@ -83,6 +87,128 @@ class ReleaseTests(unittest.TestCase):
             self.assertNotIn("TODO", text)
             self.assertIn("$" + name, ui)
             self.assertIn('"' + name + '":', scripts)
+
+    def test_online_entry(self):
+        page = Site()
+        html = (DOCS / "try.html").read_text(encoding="utf-8")
+        page.feed(html)
+        self.assertIn("connect-src 'none'", html)
+        self.assertIn("form-action 'none'", html)
+        self.assertEqual(len(page.ids), len(set(page.ids)))
+        for tag, link in page.links:
+            url = urlsplit(link)
+            if url.scheme:
+                self.assertEqual((tag, url.scheme), ("a", "https"))
+            elif url.path:
+                self.assertTrue((DOCS / url.path).is_file())
+        self.assertIn(("a", "try.html"), self.page.links)
+        for page in [page, self.page]:
+            self.assertTrue(
+                any(
+                    url.endswith("/releases/latest/download/ai-blender-studio-skills.zip")
+                    for _, url in page.links
+                )
+            )
+
+    def launch(self, *args, cwd=ROOT, blocked=False):
+        run = subprocess.run(
+            [sys.executable, "-B", "-S", *map(str, args)],
+            cwd=cwd,
+            capture_output=True,
+            encoding="utf-8",
+            env={**os.environ, "PYTHONUTF8": "1"},
+        )
+        self.assertEqual(run.returncode != 0, blocked, run.stderr)
+        return run.stdout
+
+    def test_project_installer_and_first_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "我的 Project 01"
+            dest.mkdir()
+            cli = ROOT / "start.py"
+            self.assertIn("33–43", self.launch(cli, "--example", cwd=dest))
+            self.launch(cli, "--history", cwd=dest)
+            sheet = dest / "runs/history/ledger.md"
+            self.assertTrue(sheet.is_file())
+            self.assertTrue((sheet.parent / "exercise.md").is_file())
+            sheet.write_text("我的台账", encoding="utf-8")
+            self.launch(cli, "--history", cwd=dest)
+            self.assertEqual(sheet.read_text(encoding="utf-8"), "我的台账")
+            self.assertIn("安装了 3", self.launch(cli, "--install", dest))
+            self.assertIn("已有 3", self.launch(cli, "--install", dest))
+            skills = dest / ".agents" / "skills"
+            self.assertEqual({p.name for p in skills.iterdir()}, set(self.page.skills))
+            self.assertTrue((skills / "historical-scene-research/references/exercise.md").is_file())
+            report = self.launch(
+                skills / "blender-shot-review/scripts/review.py", "--example", cwd=dest
+            )
+            cam = json.loads(report)["camera"]
+            self.assertEqual(cam["review_ranges"]["turn_deg_s"], [[33, 43]])
+            self.assertEqual(cam["peaks"]["turn_deg_s"]["frame"], 38)
+            local = skills / "historical-scene-research/SKILL.md"
+            local.write_text("edited", encoding="utf-8")
+            self.launch(cli, "--install", dest, blocked=True)
+            self.assertEqual(local.read_text(encoding="utf-8"), "edited")
+
+    @unittest.skipUnless(shutil.which("node"), "Install Node to check the browser calculations")
+    def test_web_and_cli_agree(self):
+        script = """
+        const tool = require('./docs/shot.js');
+        const assert = require('node:assert/strict');
+        const data = tool.sample(), shot=tool.motion(data);
+        assert(!tool.motion(data,80).review.turn_deg_s);
+        const tile={size:'64x64',digest:'a'};
+        const seq=tool.sequence(new Map([[1,tile],[2,tile],[4,null]]),0,5);
+        assert.deepEqual(seq.missing,[[0,0],[3,3],[5,5]]);
+        assert.deepEqual(seq.same,[[2,2]]);
+        assert.deepEqual(seq.broken,[[4,4]]);
+        assert.throws(()=>tool.indexFrames([{name:'a1.png'},{name:'b001.png'}]));
+        data.frames[1].frame+=1;
+        assert.throws(()=>tool.motion(data));
+        const smooth = tool.motion(tool.sample(true));
+        assert(!smooth.review.turn_deg_s);
+        console.log(JSON.stringify({peak:shot.peaks.turn_deg_s,review:shot.review,slow:smooth.peaks.turn_deg_s}));
+        """
+        web = json.loads(subprocess.check_output(["node", "-e", script], cwd=ROOT))
+        cam = json.loads(
+            self.launch(ROOT / ".agents/skills/blender-shot-review/scripts/review.py", "--example")
+        )["camera"]
+        self.assertEqual(web["review"]["turn_deg_s"], cam["review_ranges"]["turn_deg_s"])
+        self.assertEqual(web["peak"]["frame"], cam["peaks"]["turn_deg_s"]["frame"])
+        self.assertAlmostEqual(web["peak"]["value"], cam["peaks"]["turn_deg_s"]["value"], places=4)
+
+        smooth = json.loads(
+            self.launch(
+                ROOT / ".agents/skills/blender-shot-review/scripts/review.py",
+                "--example",
+                "--eased",
+            )
+        )["camera"]
+        self.assertLess(smooth["peaks"]["turn_deg_s"]["value"], 20)
+        self.assertAlmostEqual(
+            web["slow"]["value"], smooth["peaks"]["turn_deg_s"]["value"], places=4
+        )
+
+    @unittest.skipUnless(os.name == "nt", "Windows menu")
+    def test_windows_launcher(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("Start-Windows.cmd", "start.py"):
+                shutil.copy2(ROOT / name, root / name)
+            shutil.copytree(ROOT / ".agents/skills", root / ".agents/skills")
+            env = dict(os.environ)
+            env.pop("PYTHONUTF8", None)
+            proc = subprocess.run(
+                ["cmd.exe", "/d", "/c", "Start-Windows.cmd"],
+                input=b"1\r\n\r\n",
+                cwd=root,
+                capture_output=True,
+                env=env,
+                timeout=45,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn(b"71.83", proc.stdout)
+            self.assertIn(b"13.09", proc.stdout)
 
     def test_no_unlisted_media(self):
         hashes = json.loads((ROOT / "tools" / "showcase_sha256.json").read_text(encoding="utf-8"))
@@ -104,7 +230,8 @@ class ReleaseTests(unittest.TestCase):
             any(n.endswith((".blend", ".wav", ".exr", ".zip")) for n in guard.EXPECTED)
         )
         self.assertEqual(
-            [n for n in guard.EXPECTED if n.endswith(".mp4")], ["docs/media/wuchang-1871.mp4"]
+            {n for n in guard.EXPECTED if n.endswith(".mp4")},
+            {"docs/media/wuchang-1871.mp4", "docs/media/lantern-turn.mp4"},
         )
         self.assertRegex("D:" + "/" + "Users" + "/sample/note", guard.PRIVATE)
         self.assertRegex("ghp_" + "X" * 32, guard.PRIVATE)

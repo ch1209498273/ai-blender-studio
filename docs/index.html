@@ -5,11 +5,18 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#131615">
   <meta name="description" content="从1871年的武昌街巷登上同治黄鹤楼。一部由 AI Blender Studio 制作的连续三维漫游，附汤姆逊旧照对比、复原依据与三个可复用的 Codex Skills。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="1871：黄鹤楼下 · AI Blender Studio">
+  <meta property="og:description" content="从街巷登上同治黄鹤楼，3 分 15 秒一镜到底。看旧影对照，试用三个开源 Codex Skills。">
+  <meta property="og:url" content="https://ch1209498273.github.io/ai-blender-studio/">
+  <meta property="og:image" content="https://ch1209498273.github.io/ai-blender-studio/media/tower.webp">
+  <meta property="og:locale" content="zh_CN">
   <title>1871：黄鹤楼下 · AI Blender Studio</title>
   <link rel="icon" type="image/svg+xml" href="mark.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=011">
   <link rel="preload" as="image" href="media/tower.webp">
-  <script src="studio.js" defer></script>
+  <script src="install.js?v=011" defer></script>
+  <script src="studio.js?v=011" defer></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -27,9 +34,9 @@
         <a href="#film" aria-current="location" data-en="Film">作品放映</a>
         <a href="#archive" data-en="Archive">旧影对照</a>
         <a href="#studio" data-en="Making of">制作手记</a>
-        <a href="#skills">Skills</a>
+        <a href="#skills" data-en="Get Skills">使用 Skills</a>
       </nav>
-      <div class="mast-end"><span class="version">v0.1.0</span>
+      <div class="mast-end"><a class="version" href="https://github.com/ch1209498273/ai-blender-studio" target="_blank" rel="noopener">GitHub ↗</a>
         <button id="language" type="button" aria-label="Switch to English" title="Switch to English"><span lang="zh">中</span><b>/</b><span lang="en">EN</span></button>
       </div>
     </div>
@@ -47,7 +54,7 @@
             <p class="lede" data-en="A market comes to life. We follow the wooden stairs to the third floor and look out over the Yangtze.">从开市的武昌街巷出发，拾级登上三层黄鹤楼，<br>在窗前停一停，看长江上的帆。</p>
             <div class="hero-actions">
               <a class="play button" href="media/wuchang-1871.mp4" data-time="0"><svg><use href="#play"/></svg><span data-en="Play film">播放全片</span><span class="rule"></span><time>03:15</time></a>
-              <a class="text-link" href="#archive"><span data-en="View old photo">对照老照片</span><svg class="down"><use href="#arrow"/></svg></a>
+              <a class="text-link" href="try.html"><span data-en="Try shot review">在线试审镜头</span><svg><use href="#arrow"/></svg></a>
             </div>
           </div>
           <div class="film-credit"><span data-en="3D reconstruction">历史三维复原</span><i></i><span data-en="One continuous shot">一镜到底</span><i></i>24 FPS</div>
@@ -153,24 +160,41 @@
     <section id="skills" class="paper" aria-labelledby="skill-title">
       <div class="wrap">
         <div class="index">03　 /　 CODEX SKILLS</div>
-        <h2 class="title" id="skill-title" data-en="Take the workflow with you">把这套工作流带到你的项目里</h2>
-        <p class="sub" data-en="Open the local repository in Codex, choose a skill and paste a starter prompt. Each skill can be used on its own.">在 Codex 中打开本地仓库，选一个技能，复制下面的指令就可以开始。三个技能也可以分别使用。</p>
+        <h2 class="title" id="skill-title" data-en="What would you like to make?">想从哪一步开始？</h2>
+        <p class="sub" data-en="Pick a task. Copy the request into your Codex project to add the skills and run it. Or try the shot checker directly in this browser.">选一件想做的事，将指令粘贴到 Codex 项目，安装和试做一次完成。只想检查镜头，也可以直接在网页中试用。</p>
+        <div class="tool-links">
+          <a class="button" href="try.html" data-en="Check a shot online →">在线试审镜头 →</a>
+          <a href="https://github.com/ch1209498273/ai-blender-studio/releases/latest/download/ai-blender-studio-skills.zip" data-en="Skills ZIP ↓">下载技能包 ↓</a>
+          <a href="https://github.com/ch1209498273/ai-blender-studio" target="_blank" rel="noopener" data-en="GitHub source ↗">GitHub 源码 ↗</a>
+        </div>
         <div class="tool-layout">
           <div class="tool-list" role="group" aria-label="选择技能" data-label-en="Select a skill">
-            <button type="button" data-skill="ai-blender-studio" aria-pressed="true"><small>01</small><span><strong data-en="Blender production">Blender 制作</strong><code>$ai-blender-studio</code></span><svg><use href="#arrow"/></svg></button>
-            <button type="button" data-skill="blender-shot-review" aria-pressed="false"><small>02</small><span><strong data-en="Shot review">连续镜头审查</strong><code>$blender-shot-review</code></span><svg><use href="#arrow"/></svg></button>
-            <button type="button" data-skill="historical-scene-research" aria-pressed="false"><small>03</small><span><strong data-en="Historical research">史料复原</strong><code>$historical-scene-research</code></span><svg><use href="#arrow"/></svg></button>
+            <button type="button" data-skill="ai-blender-studio" aria-pressed="true"><small>01</small><span><strong data-en="Create a lantern alley">生成可编辑的雨巷</strong><code>$ai-blender-studio</code></span><svg><use href="#arrow"/></svg></button>
+            <button type="button" data-skill="blender-shot-review" aria-pressed="false"><small>02</small><span><strong data-en="Find a sudden turn">定位镜头急转</strong><code>$blender-shot-review</code></span><svg><use href="#arrow"/></svg></button>
+            <button type="button" data-skill="historical-scene-research" aria-pressed="false"><small>03</small><span><strong data-en="Check the evidence">整理复原依据</strong><code>$historical-scene-research</code></span><svg><use href="#arrow"/></svg></button>
           </div>
           <div class="command">
-            <div class="command-head"><span>CODEX</span><button id="copy" type="button"><svg><use href="#copy-symbol"/></svg><span data-en="Copy prompt">复制指令</span></button></div>
-            <p id="prompt" tabindex="0">$ai-blender-studio 检查本机资源，在独立目录生成网格共享小样，比较两份工程和渲染结果。保留可编辑文件。</p>
-            <div class="command-foot"><span id="requirement">Blender 4.5 LTS · Python 3.11+ · Pillow · psutil</span><span id="copy-status" role="status"></span></div>
+            <div class="command-head">
+              <div class="modes" role="group" aria-label="安装状态" data-label-en="Setup">
+                <button type="button" data-installed="no" aria-pressed="true" data-en="First use">首次使用</button>
+                <button type="button" data-installed="yes" aria-pressed="false" data-en="Already installed">已安装</button>
+              </div>
+            </div>
+            <p id="task"></p>
+            <details class="request"><summary id="prompt-summary">查看安装与执行指令</summary><p id="prompt" tabindex="0"></p></details>
+            <div class="command-foot"><button id="copy" type="button"><svg><use href="#copy-symbol"/></svg><span id="copy-label">复制到 Codex</span></button><span id="requirement"></span></div>
+            <span id="copy-status" role="status"></span>
           </div>
         </div>
+        <div class="alley" id="alley">
+          <div><h3 data-en="Choose a lighting setup">选一种光线试做</h3><p data-en="Both are Blender renders of the same starter scene. Selecting a view changes your request. You get a scene, a preview and a camera track.">两张图来自同一个独立小景的 Blender 实渲。选中图片会更新上方指令。运行后可得到工程、预览图和相机轨迹。</p></div>
+          <button type="button" data-look="dusk" aria-pressed="true"><img src="media/lantern-dusk.webp" loading="lazy" width="640" height="360" alt=""><span data-en="Dusk">黄昏掌灯</span></button>
+          <button type="button" data-look="day" aria-pressed="false"><img src="media/lantern-day.webp" loading="lazy" width="640" height="360" alt=""><span data-en="Daylight">天光入巷</span></button>
+        </div>
         <details class="how">
-          <summary><span data-en="Set up in a local project">如何在本地启用？</span><span class="plus" aria-hidden="true">+</span></summary>
-          <p data-en="Open the AI Blender Studio repository root in Codex. The skills live under .agents/skills. You can also copy one entire skill folder to the same location in another project. Keep its scripts, references, and license.">用 Codex 打开 AI Blender Studio 仓库根目录。技能位于 .agents/skills。也可将单个技能的完整文件夹复制到另一个项目的相同位置，保留脚本、参考资料与许可。</p>
-          <p data-en="Use the repository README to set up Python dependencies and point BLENDER_EXE to Blender 4.5. For historical research, no Blender installation is needed. Running the prompts requires Codex. This page only copies text.">按仓库 README 安装 Python 依赖，设置 BLENDER_EXE 指向 Blender 4.5。只用史料技能无需 Blender。网页只复制文字，指令在 Codex 内运行。</p>
+          <summary><span data-en="Setup and manual installation">不用安装指令，如何手动启用？</span><span class="plus" aria-hidden="true">+</span></summary>
+          <p data-en="Unzip the skills. In Windows, double-click Start-Windows.cmd and choose the project installation option. Or copy the three folders under .agents/skills to the same location in your project. Keep existing copies.">下载并解压技能包。Windows 双击 Start-Windows.cmd，选择安装到项目。也可以把 .agents/skills 里的三个目录放进目标项目的同名位置，保留已有文件。</p>
+          <p data-en="Open the project in Codex and type $ to choose a skill. If missing, reopen Codex or ask it to read the relevant SKILL.md directly. No Blender is needed for the history and shot exercises.">在 Codex 打开目标项目，输入 $ 选择技能。若列表还没更新，可重启 Codex，或直接让它读取对应的 SKILL.md 开始。审片练习和史料练习都无需 Blender。</p>
         </details>
       </div>
     </section>
@@ -208,7 +232,7 @@
           <li><a href="https://freesound.org/people/kyles/sounds/452405/" target="_blank" rel="noopener">market walk good detail calm quiet less bg traffic voices steps activity Beijing, China.flac by kyles</a></li>
           <li><a href="https://freesound.org/people/bunting/sounds/451301/" target="_blank" rel="noopener">Sparrows in shrubs around 10am in the morning.mp3 by bunting</a></li>
           <li><a href="https://freesound.org/people/ceich93/sounds/318064/" target="_blank" rel="noopener">Water_Lapping_River.wav by ceich93</a></li></ul>
-        <p data-en="Written guides CC BY 4.0 · Copper sphere example CC0 1.0 · AI Blender Studio v0.1.0">原创文档 CC BY 4.0　·　铜球小样 CC0 1.0　·　AI Blender Studio v0.1.0</p>
+        <p data-en="Written guides CC BY 4.0 · Sphere and alley examples CC0 1.0 · AI Blender Studio v0.1.1">原创文档 CC BY 4.0　·　铜球与雨巷小样 CC0 1.0　·　AI Blender Studio v0.1.1</p>
       </details>
     </div>
   </footer>

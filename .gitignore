@@ -6,6 +6,7 @@ __pycache__/
 *.blend*
 *.mp4
 !docs/media/wuchang-1871.mp4
+!docs/media/lantern-turn.mp4
 *.wav
 *.exr
 *.zip
