@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#131615">
+  <meta name="description" content="从1871年的武昌街巷登上同治黄鹤楼。一部由 AI Blender Studio 制作的连续三维漫游，附汤姆逊旧照对比、复原依据与三个可复用的 Codex Skills。">
+  <title>1871：黄鹤楼下 · AI Blender Studio</title>
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" as="image" href="media/tower.webp">
+  <script src="studio.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4.15a1.4 1.4 0 0 1 2.1-1.21L21 10.8a1.4 1.4 0 0 1 0 2.4L7.1 21.06A1.4 1.4 0 0 1 5 19.85Z"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+    <symbol id="copy-symbol" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V3H4v13h1"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  </svg>
+  <a href="#film" class="skip" data-en="Skip to the film">跳到影片</a>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" href="#film"><img src="mark.svg" width="37" height="37" alt="">AI Blender Studio</a>
+      <nav aria-label="主导航" data-label-en="Main navigation">
+        <a href="#film" aria-current="location" data-en="Film">作品放映</a>
+        <a href="#archive" data-en="Archive">旧影对照</a>
+        <a href="#studio" data-en="Making of">制作手记</a>
+        <a href="#skills">Skills</a>
+      </nav>
+      <div class="mast-end"><span class="version">v0.1.0</span>
+        <button id="language" type="button" aria-label="Switch to English" title="Switch to English"><span lang="zh">中</span><b>/</b><span lang="en">EN</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="film" aria-labelledby="film-title">
+      <div class="hero">
+        <img class="hero-art" src="media/tower.webp" alt="从楼下仰望三层木构黄鹤楼的飞檐" data-alt-en="Three sweeping tiers of the wooden tower seen from the street" fetchpriority="high">
+        <div class="veil"></div>
+        <div class="wrap hero-inner">
+          <div class="title-block">
+            <div class="eyebrow"><i></i><span data-en="WUCHANG  ·  QING DYNASTY">湖北武昌　・　清同治十年</span></div>
+            <h1 id="film-title"><span class="year">1871</span><span class="film-name" data-en="Beneath the Yellow Crane Tower">黄鹤楼下</span></h1>
+            <p class="lede" data-en="A market comes to life. We follow the wooden stairs to the third floor and look out over the Yangtze.">从开市的武昌街巷出发，拾级登上三层黄鹤楼，<br>在窗前停一停，看长江上的帆。</p>
+            <div class="hero-actions">
+              <a class="play button" href="media/wuchang-1871.mp4" data-time="0"><svg><use href="#play"/></svg><span data-en="Play film">播放全片</span><span class="rule"></span><time>03:15</time></a>
+              <a class="text-link" href="#archive"><span data-en="View old photo">对照老照片</span><svg class="down"><use href="#arrow"/></svg></a>
+            </div>
+          </div>
+          <div class="film-credit"><span data-en="3D reconstruction">历史三维复原</span><i></i><span data-en="One continuous shot">一镜到底</span><i></i>24 FPS</div>
+        </div>
+      </div>
+      <div class="wrap chapters">
+        <div class="section-line"><h2 data-en="Along the walk">沿途六景</h2><span class="hair"></span><span data-en="Play from a chapter">选一处，从这里开始看</span></div>
+        <div class="filmstrip">
+          <a href="media/wuchang-1871.mp4#t=0" data-time="0" class="frame">
+            <span class="frame-img"><img loading="lazy" src="media/street.webp" alt=""><span class="cue"><svg><use href="#play"/></svg></span></span>
+            <span class="frame-cap"><span data-en="Morning market">街巷开市</span><time>00:00</time></span>
+          </a>
+          <a href="media/wuchang-1871.mp4#t=67" data-time="67" class="frame">
+            <span class="frame-img"><img loading="lazy" src="media/tower.webp" alt=""><span class="cue"><svg><use href="#play"/></svg></span></span>
+            <span class="frame-cap"><span data-en="Beneath the eaves">楼前仰望</span><time>01:07</time></span>
+          </a>
+          <a href="media/wuchang-1871.mp4#t=138" data-time="138" class="frame">
+            <span class="frame-img"><img loading="lazy" src="media/steps.webp" alt=""><span class="cue"><svg><use href="#play"/></svg></span></span>
+            <span class="frame-cap"><span data-en="The wooden stairs">拾级而上</span><time>02:18</time></span>
+          </a>
+          <a href="media/wuchang-1871.mp4#t=148" data-time="148" class="frame">
+            <span class="frame-img"><img loading="lazy" src="media/hall.webp" alt=""><span class="cue"><svg><use href="#play"/></svg></span></span>
+            <span class="frame-cap"><span data-en="On the third floor">三层楼内</span><time>02:28</time></span>
+          </a>
+          <a href="media/wuchang-1871.mp4#t=163" data-time="163" class="frame">
+            <span class="frame-img"><img loading="lazy" src="media/north.webp" alt=""><span class="cue"><svg><use href="#play"/></svg></span></span>
+            <span class="frame-cap"><span data-en="Along the wall">北窗望城</span><time>02:43</time></span>
+          </a>
+          <a href="media/wuchang-1871.mp4#t=183" data-time="183" class="frame">
+            <span class="frame-img"><img loading="lazy" src="media/river.webp" alt=""><span class="cue"><svg><use href="#play"/></svg></span></span>
+            <span class="frame-cap"><span data-en="The Yangtze">西窗望江</span><time>03:03</time></span>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section id="archive" class="paper" aria-labelledby="archive-title">
+      <div class="wrap">
+        <div class="index">01　 /　 THE ARCHIVE</div>
+        <h2 class="title" id="archive-title" data-en="What did the old camera see?">旧照片里，能看见什么？</h2>
+        <div class="spread">
+          <figure class="compare-figure">
+            <div class="comparison" style="--split:49%">
+              <img class="model" loading="lazy" src="media/study.webp" alt="从城墙一侧查看三维模型" data-alt-en="Three-dimensional study from the wall">
+              <div class="vintage"><img loading="lazy" src="media/thomson.webp" alt="约翰·汤姆逊拍摄的同治黄鹤楼与城墙" data-alt-en="John Thomson's photograph of the tower and city wall"></div>
+              <div class="compare-tags"><span data-en="THOMSON">汤姆逊旧照</span><span data-en="BLENDER">三维复原</span></div>
+              <div class="divider"><span><svg viewBox="0 0 32 20"><path d="m10 4-6 6 6 6m12-12 6 6-6 6"/></svg></span></div>
+              <input type="range" id="split" min="0" max="100" step="1" value="49" aria-label="旧照所占宽度，左右拖动比较" data-label-en="Drag to control the share of the historic photograph">
+            </div>
+            <figcaption><span data-en="Drag to compare. Cropped views, not a survey overlay.">左右拖动对照。两图为近似视角的裁切，不能据此测量。</span>
+              <a class="source-link" href="media/thomson.webp" target="_blank" rel="noopener"><span data-en="Full plate">看完整旧照</span><svg><use href="#external"/></svg></a>
+            </figcaption>
+          </figure>
+          <div class="evidence">
+            <article><h3><b>01</b><span data-en="Direct evidence">有直接证据</span></h3>
+              <p data-en="Three tiers of eaves rise above the wall in John Thomson’s photograph. An account from 1871 describes looking out from the railing.">汤姆逊的照片里，三层主檐从城墙后升起。同治十年，阮有立还记下了在楼上凭栏四望的情景。</p></article>
+            <article><h3><b>02</b><span data-en="Informed inference">间接推定</span></h3>
+              <p data-en="A visitor in 1877 described two shrines on the upper floor. We used that account for the interior six years earlier.">潘钟瑞在 1877 年记下顶层的前后两龛。片中借这条晚了六年的记录，推想当时的室内布置。</p></article>
+            <article><h3><b>03</b><span data-en="Artistic interpretation">艺术补全</span></h3>
+              <p data-en="The four flights and 84 steps fit the model. The shopkeepers, opening shutters and passing sails belong to the story.">四跑木梯、84 级台阶按模型层高安排。哪家先开门、谁在窗边歇脚、哪条船恰好驶过，都属于创作。</p></article>
+          </div>
+        </div>
+        <details class="sources">
+          <summary><span data-en="Consult the sources">查阅影像与文字出处</span><span class="plus" aria-hidden="true">+</span></summary>
+          <div class="source-grid">
+            <a href="https://commons.wikimedia.org/wiki/File:THE_WU-CHANG_TOWER.jpg" target="_blank" rel="noopener"><strong>John Thomson · The Wu-Chang Tower</strong><span data-en="Beinecke Library, Yale · Wikimedia Commons">耶鲁大学贝内克图书馆藏 · Wikimedia Commons</span></a>
+            <a href="https://en.wikisource.org/wiki/Illustrations_of_China_and_Its_People/Volume_3#THE_WU-CHANG_TOWER." target="_blank" rel="noopener"><strong>Illustrations of China and Its People</strong><span data-en="Vol. III · published in 1874 · The Wu-Chang Tower">第三卷 · 1874 年出版 · 武昌塔图版与题记</span></a>
+            <a href="https://www.ctdsb.net/c1747_202304/1725910.html" target="_blank" rel="noopener"><strong data-en="A lecture on the history of Wuchang">武昌城文史讲坛 · 极目新闻</strong><span data-en="Attribution to 1871 and the position of the camera">旧照年代与汉阳门拍摄方向考释</span></a>
+            <a href="https://www.shidianguji.com/zh/book/CADAL01025708/chapter/1lci4cti395pu" target="_blank" rel="noopener"><strong data-en="Nguyễn Hữu Lập · Visiting the Yellow Crane Tower">阮有立《登黄鹤楼记》</strong><span data-en="1871 · Account of the windows and the view">1871 年 · 楼上窗槛与登临见闻</span></a>
+            <a href="https://www.shidianguji.com/book/NLG312001061339/chapter/1li0gynrapycz" target="_blank" rel="noopener"><strong data-en="Pan Zhongrui · Hubei travel diary">潘钟瑞《鄂行日记上》</strong><span data-en="1877 · Upper floor and shrines">1877 年 · 四月廿五日，楼层与供龛</span></a>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section id="studio" aria-labelledby="studio-title">
+      <div class="wrap">
+        <div class="index">02　 /　 BEHIND THE SHOT</div>
+        <h2 class="title" id="studio-title" data-en="From street level to the river">从街巷到江面，镜头怎样走？</h2>
+        <div class="walk">
+          <div class="walk-visual">
+            <img src="media/gate.webp" loading="lazy" alt="低矮屋脊间露出黄鹤楼" data-alt-en="The tower emerges above a low roofline">
+            <a href="media/wuchang-1871.mp4#t=45" class="scene-cue" data-time="45"><svg><use href="#play"/></svg><span data-en="Watch from">从这里看</span> 00:45</a>
+          </div>
+          <div class="notes">
+            <h3 data-en="Meet the neighbours before the tower">让人先遇见街坊，再遇见楼。</h3>
+            <p data-en="Stay at eye level. The shopfronts hide the tower until the low roofs fall away. Inside, the camera follows four flights of stairs. Upstairs, two windows give us two different views of the river.">摄影机一直留在人的视线高度。先让屋檐遮住楼，走出街口才看全轮廓。进门后，摄影机沿着连通的木梯转了四跑。到了顶层，再从一扇窗走向另一扇窗。</p>
+            <p data-en="The sweep of a column can be more disorienting than a fast walk. We checked the turns at normal speed, with the camera slowing before each landing.">登梯最容易让人晕的，是转角处忽然扫过的立柱。我们让摄影机在平台前就开始减速，把转向分摊到前后几步，再按正常速度复看。</p>
+            <div class="stats"><div><strong>4,680</strong><span data-en="frames">连续画面</span></div><div><strong>1080p</strong><span data-en="master">原片画质</span></div><div><strong>720p</strong><span data-en="web edition">网页播放</span></div></div>
+          </div>
+        </div>
+        <div class="sample">
+          <div><div class="small-tag" data-en="REPRODUCIBLE DEMO  /  CYCLES">可复现实验　/　CYCLES</div>
+            <h3 data-en="How much geometry do three spheres need?">三个球，需要存三份网格吗？</h3>
+            <p data-en="Switch between two actual renders. Sharing a mesh cuts stored faces by 9,216 in this example. The largest channel difference was 2 out of 255. These figures apply to this small test only.">两张图都是 Blender 实渲。切换看看，共享网格让这个小样少存 9,216 个面，两图单色通道最大差值为 2/255。这里的节省比例只适用于这个小样。</p>
+            <div class="switch" role="group" aria-label="网格小样" data-label-en="Mesh examples"><button type="button" data-variant="copies" aria-pressed="false" data-en="Copies">独立副本</button><button type="button" data-variant="shared" aria-pressed="true" data-en="Shared mesh">共享网格</button></div>
+          </div>
+          <figure class="test-image">
+            <img src="media/shared.webp" alt="共享网格生成的三个铜球" data-alt-en="Three copper spheres from a single mesh" id="sphere-image" width="640" height="360" loading="lazy">
+            <figcaption aria-live="polite"><span><span id="face-count">4,609</span> <span data-en="unique faces">独立面</span></span><span id="file-size">899,946 B</span><span id="reduction">−50.48%</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+    <section id="skills" class="paper" aria-labelledby="skill-title">
+      <div class="wrap">
+        <div class="index">03　 /　 CODEX SKILLS</div>
+        <h2 class="title" id="skill-title" data-en="Take the workflow with you">把这套工作流带到你的项目里</h2>
+        <p class="sub" data-en="Open the local repository in Codex, choose a skill and paste a starter prompt. Each skill can be used on its own.">在 Codex 中打开本地仓库，选一个技能，复制下面的指令就可以开始。三个技能也可以分别使用。</p>
+        <div class="tool-layout">
+          <div class="tool-list" role="group" aria-label="选择技能" data-label-en="Select a skill">
+            <button type="button" data-skill="ai-blender-studio" aria-pressed="true"><small>01</small><span><strong data-en="Blender production">Blender 制作</strong><code>$ai-blender-studio</code></span><svg><use href="#arrow"/></svg></button>
+            <button type="button" data-skill="blender-shot-review" aria-pressed="false"><small>02</small><span><strong data-en="Shot review">连续镜头审查</strong><code>$blender-shot-review</code></span><svg><use href="#arrow"/></svg></button>
+            <button type="button" data-skill="historical-scene-research" aria-pressed="false"><small>03</small><span><strong data-en="Historical research">史料复原</strong><code>$historical-scene-research</code></span><svg><use href="#arrow"/></svg></button>
+          </div>
+          <div class="command">
+            <div class="command-head"><span>CODEX</span><button id="copy" type="button"><svg><use href="#copy-symbol"/></svg><span data-en="Copy prompt">复制指令</span></button></div>
+            <p id="prompt" tabindex="0">$ai-blender-studio 检查本机资源，在独立目录生成网格共享小样，比较两份工程和渲染结果。保留可编辑文件。</p>
+            <div class="command-foot"><span id="requirement">Blender 4.5 LTS · Python 3.11+ · Pillow · psutil</span><span id="copy-status" role="status"></span></div>
+          </div>
+        </div>
+        <details class="how">
+          <summary><span data-en="Set up in a local project">如何在本地启用？</span><span class="plus" aria-hidden="true">+</span></summary>
+          <p data-en="Open the AI Blender Studio repository root in Codex. The skills live under .agents/skills. You can also copy one entire skill folder to the same location in another project. Keep its scripts, references, and license.">用 Codex 打开 AI Blender Studio 仓库根目录。技能位于 .agents/skills。也可将单个技能的完整文件夹复制到另一个项目的相同位置，保留脚本、参考资料与许可。</p>
+          <p data-en="Use the repository README to set up Python dependencies and point BLENDER_EXE to Blender 4.5. For historical research, no Blender installation is needed. Running the prompts requires Codex. This page only copies text.">按仓库 README 安装 Python 依赖，设置 BLENDER_EXE 指向 Blender 4.5。只用史料技能无需 Blender。网页只复制文字，指令在 Codex 内运行。</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap footer-top">
+      <a class="brand" href="#film"><img width="33" height="33" src="mark.svg" alt="">AI Blender Studio</a>
+      <p data-en="Workflow code GPL-3.0-or-later. Film and case renders are shown with rights reserved. The complete scene and raw assets are private.">工作流代码采用 GPL-3.0-or-later。影片与案例渲染图保留权利，完整场景和原始资产未开放。</p>
+      <a href="#film" class="text-link"><span data-en="Back to top">回到顶部</span><svg class="up"><use href="#arrow"/></svg></a>
+    </div>
+    <div class="wrap">
+      <details class="credits">
+        <summary><span data-en="Credits and media rights">素材鸣谢与使用范围</span><span class="plus" aria-hidden="true">+</span></summary>
+        <p data-en="The soundscape uses modern recordings. The film and stills are a historical interpretation. The historic plate retains its own status. Linked source assets below are credited under CC0 1.0.">片中环境声使用现代录音重构。影片与剧照是历史题材创作，汤姆逊旧照另见上方出处。以下为片中采用的 CC0 1.0 素材来源。</p>
+        <ul><li><a href="https://github.com/makehumancommunity/mpfb2/tree/master/src/mpfb/data" target="_blank" rel="noopener">MakeHuman Community / MPFB2, MakeHuman core data. See authors in base.obj.</a></li>
+          <li><a href="https://polyhaven.com/a/rough_wood" target="_blank" rel="noopener">rough_wood · Poly Haven · Rob Tuytel</a></li>
+          <li><a href="https://polyhaven.com/a/fine_grained_wood" target="_blank" rel="noopener">fine_grained_wood · Poly Haven · Rob Tuytel</a></li>
+          <li><a href="https://polyhaven.com/a/white_plaster_rough_01" target="_blank" rel="noopener">white_plaster_rough_01 · Poly Haven · Rob Tuytel</a></li>
+          <li><a href="https://polyhaven.com/a/rough_linen" target="_blank" rel="noopener">rough_linen · Poly Haven · colormass, Rico Cilliers</a></li>
+          <li><a href="https://polyhaven.com/a/dirt_floor" target="_blank" rel="noopener">dirt_floor · Poly Haven · eye-candy.xyz</a></li>
+          <li><a href="https://polyhaven.com/a/bamboo_veneer" target="_blank" rel="noopener">bamboo_veneer · Poly Haven · Jenelle van Heerden</a></li>
+          <li><a href="https://polyhaven.com/a/worn_rock_natural_01" target="_blank" rel="noopener">worn_rock_natural_01 · Poly Haven · Rob Tuytel, Dimitrios Savva</a></li>
+          <li><a href="https://freesound.org/people/conleec/sounds/149232/" target="_blank" rel="noopener">FOLEY_Footsteps_Sidewalk_002.wav by conleec</a></li>
+          <li><a href="https://freesound.org/people/sturmankin/sounds/273077/" target="_blank" rel="noopener">paving_11a_sneakers_walk.wav by sturmankin</a></li>
+          <li><a href="https://freesound.org/people/Tim_Verberne/sounds/537755/" target="_blank" rel="noopener">Wooden Planks 01.wav by Tim_Verberne</a></li>
+          <li><a href="https://freesound.org/people/ross_sinc/sounds/444793/" target="_blank" rel="noopener">Sliding wooden shutter with a clunk.wav by ross_sinc</a></li>
+          <li><a href="https://freesound.org/people/papimre/sounds/710621/" target="_blank" rel="noopener">Wood Plank Pushed On Wood Floor Long by papimre</a></li>
+          <li><a href="https://freesound.org/people/Nox_Sound/sounds/585735/" target="_blank" rel="noopener">Foley_Object_Wood_Basket_Creaks_Stereo.wav by Nox_Sound</a></li>
+          <li><a href="https://freesound.org/people/khenshom/sounds/481075/" target="_blank" rel="noopener">Foley - Cotton clothes rustling - Fabric movement sound.wav by khenshom</a></li>
+          <li><a href="https://freesound.org/people/PrincessGrace/sounds/323769/" target="_blank" rel="noopener">Kneading Bread.wav by PrincessGrace</a></li>
+          <li><a href="https://freesound.org/people/jb_stems/sounds/612769/" target="_blank" rel="noopener">Kneading dough in metal pot by jb_stems</a></li>
+          <li><a href="https://freesound.org/people/OwlStorm/sounds/209014/" target="_blank" rel="noopener">Ceramic Tink by OwlStorm</a></li>
+          <li><a href="https://freesound.org/people/bbrocer/sounds/382648/" target="_blank" rel="noopener">Ceramic Plate Sounds.wav by bbrocer</a></li>
+          <li><a href="https://freesound.org/people/Lenguaverde/sounds/401906/" target="_blank" rel="noopener">Chinese speaking crowd by Lenguaverde</a></li>
+          <li><a href="https://freesound.org/people/kyles/sounds/452405/" target="_blank" rel="noopener">market walk good detail calm quiet less bg traffic voices steps activity Beijing, China.flac by kyles</a></li>
+          <li><a href="https://freesound.org/people/bunting/sounds/451301/" target="_blank" rel="noopener">Sparrows in shrubs around 10am in the morning.mp3 by bunting</a></li>
+          <li><a href="https://freesound.org/people/ceich93/sounds/318064/" target="_blank" rel="noopener">Water_Lapping_River.wav by ceich93</a></li></ul>
+        <p data-en="Written guides CC BY 4.0 · Copper sphere example CC0 1.0 · AI Blender Studio v0.1.0">原创文档 CC BY 4.0　·　铜球小样 CC0 1.0　·　AI Blender Studio v0.1.0</p>
+      </details>
+    </div>
+  </footer>
+  <dialog id="screen" aria-labelledby="screen-title">
+    <div class="screen-frame">
+      <div class="screen-top"><strong id="screen-title" data-en="1871 · Beneath the Yellow Crane Tower">1871：黄鹤楼下</strong><button id="dismiss" type="button" aria-label="关闭放映" data-label-en="Close the film" autofocus><svg><use href="#close"/></svg></button></div>
+      <video id="movie" controls playsinline preload="none" poster="media/tower.webp" src="media/wuchang-1871.mp4" aria-label="黄鹤楼下，环境声版" data-label-en="Beneath the Yellow Crane Tower, ambient edition"></video>
+      <div class="screen-bottom"><span data-en="Ambient sound · 720p web edition · 24 fps">环境声版　·　网页 720p　·　24 fps</span><a href="media/wuchang-1871.mp4" target="_blank" rel="noopener" data-en="Open video directly">单独打开视频</a></div>
+    </div>
+  </dialog>
+</body>
+</html>

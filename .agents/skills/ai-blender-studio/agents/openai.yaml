@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Blender Studio"
+  short_description: "用可复验的小样规划 Blender 工程、检查资源并生成预览"
+  default_prompt: "用 $ai-blender-studio 检查本机预算，运行共享网格小样，对比画面并交付可编辑示例。"

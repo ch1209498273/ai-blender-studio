@@ -1,0 +1,208 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Fast tests. No Blender, shell network, project files, or GPU required."""
+import json
+from contextlib import redirect_stderr
+from io import StringIO
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from PIL import Image
+
+SKILLS = Path(__file__).resolve().parents[1] / ".agents" / "skills"
+sys.path.insert(0, str(SKILLS / "ai-blender-studio" / "scripts"))
+sys.path.insert(0, str(SKILLS / "blender-shot-review" / "scripts"))
+
+import resources
+import review
+import studio
+
+
+class BudgetTests(unittest.TestCase):
+    def setUp(self):
+        self.state = dict(
+            ram=32000,
+            available=18000,
+            disk=300000,
+            system_disk=50000,
+            gpu=dict(load=30, total=8192, used=1024),
+        )
+        self.needs = dict(ram=2048, gpu=1024, disk=600)
+
+    def test_shared_lock(self):
+        with tempfile.TemporaryDirectory() as td, patch.object(
+            resources.tempfile, "gettempdir", return_value=td
+        ):
+            with resources.exclusive(), self.assertRaisesRegex(RuntimeError, "Another"):
+                with resources.exclusive():
+                    self.fail("Two Blender jobs acquired the same lock")
+            with resources.exclusive():
+                pass
+
+    def test_safety_reserves(self):
+        self.assertEqual(
+            resources.budget(self.state, self.needs), dict(ram=11856, gpu=5632, disk=150000)
+        )
+        for change in (
+            dict(available=8191),
+            dict(system_disk=10239),
+            dict(disk=51799),
+            dict(gpu=None),
+            dict(gpu=dict(load=99, total=8000, used=0)),
+            dict(gpu=dict(load=5, total=8000, used=6100)),
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                resources.budget(self.state | change, self.needs)
+
+    def test_cpu_does_not_require_nvidia(self):
+        result = resources.budget(self.state | {"gpu": None}, self.needs | {"gpu": 0})
+        self.assertEqual(result["gpu"], 0)
+
+    def test_limits_and_growth(self):
+        self.assertEqual(studio.check_frames([6, 2, 2]), [2, 6])
+        with self.assertRaises(ValueError):
+            studio.check_frames(range(9))
+        self.assertFalse(studio.growth({"objects": 1}, {"objects": 3}))
+        self.assertEqual(studio.growth({"faces": 10000}, {"faces": 12600}), ["faces"])
+        self.assertFalse(
+            studio.growth({"system_gpu_used_peak_mib": None}, {"system_gpu_used_peak_mib": 450})
+        )
+
+
+class TempTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.out = Path(tmp.name)
+        self.source = self.out / "sample.blend"
+        self.source.write_bytes(b"test only")
+
+    def frame(self, n, color="red", size=(10, 10)):
+        path = self.out / f"{n:06d}.png"
+        Image.new("RGB", size, color).save(path)
+        return path
+
+
+class FileTests(TempTest):
+    def test_cache_identity(self):
+        img = self.frame(1)
+        sha = studio.digest(img)
+        self.assertTrue(studio.valid_png(img, sha))
+        self.frame(1, "green")
+        self.assertFalse(studio.valid_png(img, sha))
+        img.write_bytes(img.read_bytes()[:18])
+        self.assertFalse(studio.valid_png(img, studio.digest(img)))
+        key = studio.key_for
+        args = ({"x": "a"}, "4.5", "CPU", None)
+        self.assertNotEqual(key(*args), key({"x": "b"}, *args[1:]))
+        self.assertNotEqual(key(*args), key(*args[:2], "OPTIX", "123"))
+
+    def test_dependency_receipt(self):
+        resource = self.out / "texture.png"
+        resource.write_bytes(b"A")
+        manifest = self.source.with_suffix(".deps.json")
+        manifest.write_text(json.dumps([resource.name]))
+        data = {"dependencies": []}
+        first = studio.sources(self.source, data)
+        resource.write_bytes(b"B")
+        self.assertNotEqual(studio.sources(self.source, data), first)
+        for invalid in ([], ["texture.png", "unknown"], ["."], [str(resource)], "bad", [False]):
+            manifest.write_text(json.dumps(invalid))
+            with self.assertRaises(ValueError):
+                studio.sources(self.source, data)
+
+    def test_workspace_does_not_overwrite(self):
+        studio.init_workspace(self.out)
+        target = self.out / "originals" / "first.txt"
+        target.write_text("keep me")
+        studio.init_workspace(self.out)
+        self.assertEqual(target.read_text(), "keep me")
+
+    def test_preflight_refuses_low_memory(self):
+        state = dict(ram=32000, available=6790, disk=300000, system_disk=50000, gpu=None)
+        with patch.object(studio, "snapshot", return_value=state), patch.object(
+            studio, "execute"
+        ) as worker:
+            with redirect_stderr(StringIO()) as err, self.assertRaisesRegex(ValueError, "ram"):
+                studio.process(None, self.source, self.out, [1])
+        self.assertIn("Blocked report", err.getvalue())
+        worker.assert_not_called()
+        record = next(self.out.rglob("*Z.json"))
+        self.assertEqual(json.loads(record.read_text(encoding="utf-8"))["status"], "blocked")
+
+    def test_frame_ranges_and_corruption(self):
+        self.frame(2)
+        self.frame(3)
+        self.frame(4).write_bytes(b"not a png")
+        self.frame(5, "blue", size=(64, 32))
+        report = review.run(["--sequence", str(self.out), "--start", "1", "--end", "7"])
+        data = report["sequence"]
+        self.assertEqual(report["status"], "blocked")
+        self.assertEqual(data["missing"], [[1, 1], [6, 7]])
+        self.assertEqual(data["same_as_previous"], [[3, 3]])
+        self.assertEqual(data["format_changes"], [[5, 5]])
+        self.assertEqual(data["corrupt"], [[4, 4]])
+
+    def test_repeated_frame_is_advisory(self):
+        self.frame(1)
+        self.frame(2)
+        report = review.run(["--sequence", str(self.out), "--start", "1", "--end", "2"])
+        self.assertEqual(report["status"], "review")
+
+    def test_movie_delivery_expectations(self):
+        data = dict(frames=100, video="h264", width=1920, height=1080, fps=24.0, audio=[])
+        with patch.object(review, "check_movie", return_value=data):
+            report = review.run(
+                [
+                    "--movie",
+                    "sample.mp4",
+                    "--expect-frames",
+                    "120",
+                    "--expect-size",
+                    "1280",
+                    "720",
+                    "--expect-fps",
+                    "25",
+                    "--require-audio",
+                ]
+            )
+        self.assertEqual(len(report["errors"]), 4)
+        self.assertEqual(report["status"], "blocked")
+
+
+class MotionTest(unittest.TestCase):
+    @staticmethod
+    def row(n, x=0, rotation=(1, 0, 0, 0), lens=30):
+        return dict(frame=n, position=[x, 0, 0], rotation=list(rotation), lens=lens)
+
+    def test_quaternion_sign_and_continuity(self):
+        frames = [self.row(1), self.row(2, rotation=(-1, 0, 0, 0)), self.row(3, lens=40)]
+        report = review.check_track(dict(fps=24, frames=frames))
+        self.assertEqual(report["peaks"]["turn_deg_s"]["value"], 0)
+        self.assertEqual(report["review_ranges"], {"lens_mm_s": [[3, 3]]})
+
+    def test_peak_uses_raw_speed_not_rounded_number(self):
+        frames = [
+            self.row(24),
+            self.row(25, 2.2486954 / 24),
+            self.row(26, (2.2486954 + 2.2486982) / 24),
+        ]
+        result = review.check_track(dict(fps=24, frames=frames))
+        self.assertEqual(result["peaks"]["speed_m_s"]["frame"], 26)
+        self.assertEqual(result["review_ranges"]["speed_m_s"], [[25, 26]])
+
+    def test_reject_gaps_and_malformed_motion(self):
+        for row in [
+            self.row(3),
+            self.row(2, rotation=(0, 0, 0, 0)),
+            self.row(2, float("nan")),
+            self.row(2, lens=-1),
+        ]:
+            with self.assertRaises(ValueError):
+                review.check_track(dict(fps=24, frames=[self.row(1), row]))
+
+
+if __name__ == "__main__":
+    unittest.main()
