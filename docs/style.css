@@ -310,6 +310,24 @@ html:lang(en) .frame-cap {font-size:13px}
 .modes button{padding:8px 13px;border-radius:3px;color:#c4c5c4}
 .modes button[aria-pressed=true]{background:#42473e;color:#fff6e5}
 .modes button:hover{color:white}
+.task-source{display:flex;gap:10px 20px;align-items:center;flex-wrap:wrap;margin-top:26px;scroll-margin-top:clamp(8px,calc(100vh - 580px),320px)}
+.task-source .modes{background:#e4decf;border-radius:5px;padding:4px;gap:0}
+.task-source .modes button{color:#443e37;min-height:36px}
+.task-source .modes button:hover{color:var(--rust)}
+.task-source .modes button[aria-pressed=true]{background:#fffaf0;color:var(--rust);font-weight:600;box-shadow:0 1px 3px #3726151c}
+#own-help{font-size:14px;color:var(--dim);line-height:1.6}
+.task-source+.tool-layout{margin-top:18px}
+.command{scroll-margin-block:12px}
+@media(max-width:930px){
+  .task-source{scroll-margin-top:12px}
+  .tool-list button{padding-block:9px}
+  .task-source+.tool-layout{gap:16px}
+}
+@media(max-width:680px){
+  .tool-list code{display:none}
+  .tool-list button{min-height:50px}
+  .tool-list strong{line-height:1.35}
+}
 #prompt{font:15px/1.82 var(--sans)}
 #copy-status{font-size:14px}
 #copy-status:empty{display:none}
@@ -322,7 +340,8 @@ html:lang(en) .frame-cap {font-size:13px}
 .alley h3{font:500 clamp(23px,2vw,34px)/1.4 var(--serif)}
 .alley p{font-size:15px;line-height:1.85;color:var(--dim);margin-top:14px}
 .alley button{position:relative;flex:1;min-width:0}
-.alley img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover}
+.alley img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:cover;object-position:left center}
+.alley [data-look=day] img{object-position:right center}
 .alley span{position:absolute;bottom:10px;left:10px;font:14px var(--sans);padding:6px 10px;background:#18201fec;color:#fff4e3}
 .alley button[aria-pressed=true]{outline:2px solid var(--rust);outline-offset:4px}
 .alley button[aria-pressed=true] span::before{content:"✓  "}

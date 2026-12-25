@@ -13,10 +13,11 @@
   <meta property="og:locale" content="zh_CN">
   <title>1871：黄鹤楼下 · AI Blender Studio</title>
   <link rel="icon" type="image/svg+xml" href="mark.svg">
-  <link rel="stylesheet" href="style.css?v=011c">
+  <link rel="stylesheet" href="style.css?v=011d">
   <link rel="preload" as="image" href="media/tower.webp">
-  <script src="install.js?v=011" defer></script>
-  <script src="studio.js?v=011b" defer></script>
+  <link rel="preload" as="image" href="media/lantern-looks.webp">
+  <script src="install.js?v=011d" defer></script>
+  <script src="studio.js?v=011d" defer></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -161,11 +162,18 @@
       <div class="wrap">
         <div class="index">03　 /　 CODEX SKILLS</div>
         <h2 class="title" id="skill-title" data-en="What would you like to make?">想从哪一步开始？</h2>
-        <p class="sub" data-en="Pick a task. Copy the request into your Codex project to add the skills and run it. Or try the shot checker directly in this browser.">选一件想做的事，将指令粘贴到 Codex 项目，安装和试做一次完成。只想检查镜头，也可以直接在网页中试用。</p>
+        <p class="sub" data-en="Pick a task and paste the request into Codex. First use adds the skills to that project only.">选好任务，复制指令发给 Codex。首次使用时只在当前项目安装技能。</p>
         <div class="tool-links">
           <a class="button" href="try.html" data-en="Check a shot online →">在线试审镜头 →</a>
           <a href="https://github.com/ch1209498273/ai-blender-studio/releases/latest/download/ai-blender-studio-skills.zip" data-en="Skills ZIP ↓">下载技能包 ↓</a>
           <a href="https://github.com/ch1209498273/ai-blender-studio" target="_blank" rel="noopener" data-en="GitHub source ↗">GitHub 源码 ↗</a>
+        </div>
+        <div class="task-source" id="use">
+          <div class="modes" role="group" aria-label="任务来源" data-label-en="Material">
+            <button type="button" data-own="no" aria-pressed="true" data-en="Try a demo">先跑示例</button>
+            <button type="button" data-own="yes" aria-pressed="false" data-en="My project">用我的项目</button>
+          </div>
+          <p id="own-help" hidden data-en="Include the path or source in Codex.">发给 Codex 时附上文件路径或资料。</p>
         </div>
         <div class="tool-layout">
           <div class="tool-list" role="group" aria-label="选择技能" data-label-en="Select a skill">
@@ -188,8 +196,8 @@
         </div>
         <div class="alley" id="alley">
           <div><h3 data-en="Choose a lighting setup">选一种光线试做</h3><p data-en="Both are Blender renders of the same starter scene. Selecting a view changes your request. You get a scene, a preview and a camera track.">两张图来自同一个独立小景的 Blender 实渲。选中图片会更新上方指令。运行后可得到工程、预览图和相机轨迹。</p></div>
-          <button type="button" data-look="dusk" aria-pressed="true"><img data-later="media/lantern-dusk.webp" loading="lazy" width="640" height="360" alt=""><noscript><img src="media/lantern-dusk.webp" loading="lazy" width="640" height="360" alt=""></noscript><span data-en="Dusk">黄昏掌灯</span></button>
-          <button type="button" data-look="day" aria-pressed="false"><img data-later="media/lantern-day.webp" loading="lazy" width="640" height="360" alt=""><noscript><img src="media/lantern-day.webp" loading="lazy" width="640" height="360" alt=""></noscript><span data-en="Daylight">天光入巷</span></button>
+          <button type="button" data-look="dusk" aria-pressed="true"><img src="media/lantern-looks.webp" width="400" height="225" alt=""><span data-en="Dusk">黄昏掌灯</span></button>
+          <button type="button" data-look="day" aria-pressed="false"><img src="media/lantern-looks.webp" width="400" height="225" alt=""><span data-en="Daylight">天光入巷</span></button>
         </div>
         <details class="how">
           <summary><span data-en="Setup and manual installation">不用安装指令，如何手动启用？</span><span class="plus" aria-hidden="true">+</span></summary>

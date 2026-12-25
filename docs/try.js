@@ -212,6 +212,7 @@
     stamps = [];
     mode = kind;
     filename = name;
+    setup();
     problem = progress = null;
     data = null;
     $("files").value = "";
@@ -279,6 +280,16 @@
     }
     render();
   }
+  function setup() {
+    // Keep file names and file contents out of copied setup instructions.
+    const own = !!filename;
+    put("request",StudioInstall.prompt("blender-shot-review",en,false,"dusk",own));
+    put("setup-help",own ?
+      t("把指令和本地文件路径一起发给 Codex。只安装当前项目缺少的技能，复制内容不含文件名或文件。","Send the request and your local path to Codex. Only missing project skills are added. No file names or files are copied.") :
+      t("复制下方指令发给 Codex。它会在当前项目安装技能并试跑，不改全局设置。","Paste the request into Codex to add project skills and run an example. No system-wide changes."));
+    put("install",own ? t("复制安装与审片指令","Copy setup & review") : t("复制安装并试用指令","Copy Codex setup"));
+    put("installed","");
+  }
   function language() {
     document.documentElement.lang = t("zh-Hans","en");
     document.title = t("镜头体检","Check your shot")+" · AI Blender Studio";
@@ -288,8 +299,7 @@
       const hash = link.hash;
       link.setAttribute("href","index.html"+(en?"?lang=en":"")+hash);
     });
-    put("request",StudioInstall.prompt("blender-shot-review",en,false));
-    put("installed","");
+    setup();
     render();
   }
   $("language").onclick = () => { en = !en; language(); };
@@ -304,8 +314,12 @@
     movie();
   };
   $("install").onclick = async () => {
-    const ok = await StudioInstall.copy($("request").textContent,$("request"));
-    put("installed",ok?t("已复制，请粘贴到 Codex 项目","Copied. Paste into your Codex project."):t("已选中，请手动复制指令","Selected. Copy the request manually."));
+    const text = $("request").textContent;
+    const ok = await StudioInstall.copy(text,$("request"));
+    if (text !== $("request").textContent) return;
+    put("installed",!ok ? t("已选中，请手动复制指令","Selected. Copy the request manually.") :
+      filename ? t("已复制。发给 Codex 时附上路径。","Copied. Include the path in Codex.") :
+        t("已复制，请粘贴到 Codex 项目","Copied. Paste into your Codex project."));
   };
   $("copy-report").onclick = async () => {
     const ok = await StudioInstall.copy(report);

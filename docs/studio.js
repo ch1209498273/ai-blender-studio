@@ -120,27 +120,68 @@
   }
   all("[data-variant]").forEach(button => button.addEventListener("click", () => showVariant(button.dataset.variant)));
 
-  const needs = {
-    "ai-blender-studio": ["Blender 4.5 LTS · Python 3.11+"],
-    "blender-shot-review": ["Python 3.11+"],
-    "historical-scene-research": ["内含史料练习","Includes an exercise"]
+  const jobs = {
+    "ai-blender-studio": {
+      key:"scene", title:["检查我的 .blend","Audit my .blend"],
+      needs:() => "Blender 4.5 LTS · Python 3.11+"
+    },
+    "blender-shot-review": {
+      key:"shot", title:["审看我的镜头","Review my shot"],
+      needs:own => own ? t("轨迹、帧序列或视频","Track, frames or video") : "Python 3.11+"
+    },
+    "historical-scene-research": {
+      key:"history", title:["整理我的史料","Review my sources"],
+      needs:own => own ? t("照片、来源或文献","Photos or sources") : t("内含史料练习","Includes an exercise")
+    }
   };
-  let currentSkill = "ai-blender-studio", installed = false, look = "dusk";
+  const skillButtons = all("[data-skill]");
+  const sampleLabels = new Map(skillButtons.map(btn => {
+    const label = btn.querySelector("strong");
+    return [btn.dataset.skill, [label.textContent, label.dataset.en]];
+  }));
+  const selected = new URLSearchParams(location.search).get("task");
+  const requested = Object.keys(jobs).find(key => jobs[key].key === selected);
+  let own = !!requested, currentSkill = requested || "ai-blender-studio", installed = false, look = "dusk";
   function selectSkill(id) {
     currentSkill = id;
-    all("[data-skill]").forEach(btn => btn.setAttribute("aria-pressed", btn.dataset.skill === id));
+    skillButtons.forEach(btn => {
+      const key = btn.dataset.skill;
+      btn.setAttribute("aria-pressed", key === id);
+      btn.querySelector("strong").textContent = own ? t(...jobs[key].title) : t(...sampleLabels.get(key));
+    });
+    all("[data-own]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.own === "yes") === own));
+    $("#own-help").hidden = !own;
     all("[data-installed]").forEach(b => b.setAttribute("aria-pressed", (b.dataset.installed === "yes") === installed));
     all("[data-look]").forEach(b => b.setAttribute("aria-pressed", b.dataset.look === look));
-    $("#alley").hidden = id !== "ai-blender-studio";
-    $("#prompt").textContent = StudioInstall.prompt(id,english,installed,look);
-    $("#task").textContent = StudioInstall.prompt(id,english,true,look).slice(id.length+2);
+    $("#alley").hidden = own || id !== "ai-blender-studio";
+    $("#prompt").textContent = StudioInstall.prompt(id,english,installed,look,own);
+    $("#task").textContent = StudioInstall.prompt(id,english,true,look,own).slice(id.length+2);
     $("#prompt-summary").textContent = installed ? t("查看指令","View request") : t("查看安装与执行指令","View setup and request");
-    $("#requirement").textContent = needs[id][english ? 1 : 0] || needs[id][0];
-    $("#copy-label").textContent = installed ? t("复制指令","Copy request") : t("复制安装并试用指令","Copy setup & try");
+    $("#requirement").textContent = jobs[id].needs(own);
+    $("#copy-label").textContent = installed ? t("复制指令","Copy request") : own ? t("复制安装与检查指令","Copy setup & task") : t("复制安装并试用指令","Copy setup & try");
     $("#copy-status").textContent = "";
     all("a[href^='try.html']").forEach(el=>el.href=english?"try.html?lang=en":"try.html");
   }
-  all("[data-skill]").forEach(btn => btn.onclick = () => selectSkill(btn.dataset.skill));
+  function updateTaskLink() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    const url = new URL(location.href);
+    if (own) url.searchParams.set("task",jobs[currentSkill].key);
+    else url.searchParams.delete("task");
+    if (english) url.searchParams.set("lang","en");
+    else url.searchParams.delete("lang");
+    url.hash = "use";
+    history.replaceState(null,"",url);
+  }
+  all("[data-own]").forEach(btn => btn.onclick = () => {
+    own = btn.dataset.own === "yes";
+    selectSkill(currentSkill);
+    updateTaskLink();
+  });
+  skillButtons.forEach(btn => btn.onclick = () => {
+    selectSkill(btn.dataset.skill);
+    if (own) updateTaskLink();
+    if (matchMedia("(max-width:930px)").matches) $(".command").scrollIntoView({block:"nearest"});
+  });
   all("[data-installed]").forEach(b => b.onclick = () => {
     installed = b.dataset.installed === "yes";
     selectSkill(currentSkill);
@@ -153,14 +194,14 @@
     const prompt = $("#prompt"), text = prompt.textContent;
     const ok = await StudioInstall.copy(text,prompt);
     if (prompt.textContent === text) $("#copy-status").textContent = ok ?
-      t("已复制。在 Codex 打开目标项目，粘贴并发送。","Copied. Paste and send in your Codex project.") :
+      (own ? t("已复制。发给 Codex 时附上路径或资料。","Copied. Include a file path or source in Codex.") :
+        t("已复制。在 Codex 打开目标项目，粘贴并发送。","Copied. Paste and send in your Codex project.")) :
       t("已选中，请手动复制","Selected. Copy manually.");
   });
-  selectSkill(currentSkill);
-
   const localized = all("[data-en]").map(el => [el, el.innerHTML]);
   const labels = all("[data-label-en]").map(el => [el, el.getAttribute("aria-label")]);
   const alts = all("[data-alt-en]").map(el => [el, el.alt]);
+  selectSkill(currentSkill);
   $("#language").addEventListener("click", () => {
     english = !english;
     document.documentElement.lang = english ? "en" : "zh-Hans";

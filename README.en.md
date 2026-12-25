@@ -4,6 +4,10 @@ A small, inspectable workflow for AI-assisted Blender production. Three reposito
 
 [Try shot review](https://ch1209498273.github.io/ai-blender-studio/try.html?lang=en) · [Get Codex prompts](https://ch1209498273.github.io/ai-blender-studio/?lang=en#skills) · [Download Skills ZIP](https://github.com/ch1209498273/ai-blender-studio/releases/latest/download/ai-blender-studio-skills.zip) · [Watch the film](https://ch1209498273.github.io/ai-blender-studio/?lang=en) · [中文](README.md) · [Workflow reference](WORKFLOW.md) · [Media and licensing](NOTICE.md)
 
+**Working on your own project?** [Audit a .blend](https://ch1209498273.github.io/ai-blender-studio/?lang=en&task=scene#use) · [Review a shot](https://ch1209498273.github.io/ai-blender-studio/?lang=en&task=shot#use) · [Check historical sources](https://ch1209498273.github.io/ai-blender-studio/?lang=en&task=history#use)
+
+Copy the request and include your path or sources in the Codex message. These links skip the exercise.
+
 [![Yellow Crane Tower above the wall, a 3D interpretation](docs/media/study.webp)](https://ch1209498273.github.io/ai-blender-studio/?lang=en)
 
 ## Try a skill before downloading the full repository
@@ -33,6 +37,20 @@ Visit the [film page](https://ch1209498273.github.io/ai-blender-studio/?lang=en)
 ## Use the tools
 
 Open the repository root in Codex. Use `$ai-blender-studio` to build a demo, `$blender-shot-review` to review its camera or an existing movie, and `$historical-scene-research` to separate direct evidence, inference and artistic choices. You can request the response in English.
+
+After installation, copy any one of these requests into your project. For the second one include the path to your camera JSON or numbered PNG files.
+
+```text
+$ai-blender-studio Build the dusk lantern alley. Show the real render and editable Blender file. Keep my existing work.
+```
+
+```text
+$blender-shot-review Use the files I supplied to identify frames for review. Give me frame numbers and reasons. Only report what the files show.
+```
+
+```text
+$historical-scene-research Use the included tower exercise to classify the evidence for the three eaves, stairs and upper floor furniture.
+```
 
 For a command-line example on Windows, install Python 3.11+ and Blender 4.5 LTS. Put Blender on PATH or set BLENDER_EXE to the executable. From the repository root, run:
 

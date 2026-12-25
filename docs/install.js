@@ -17,9 +17,23 @@ const StudioInstall = (() => {
       "Use the included tower exercise to classify the evidence for the eaves, upper-floor furniture and stair count. Give me a compact ledger."
     ]
   };
-  function prompt(id, english, installed, look = "dusk") {
-    let task = tasks[id][english ? 1 : 0];
-    if (id === "ai-blender-studio" && look === "day") task = task.replace("黄昏雨巷","日景雨巷（使用 --look day）").replace("a dusk lantern alley","a daylight lantern alley (use --look day)");
+  const projects = {
+    "ai-blender-studio": [
+      "只读检查我指定的 .blend，找缺失依赖、重复网格和资源瓶颈。按影响列出最值得先处理的问题和依据。保留原文件，不启动渲染。缺路径时先问我。",
+      "Audit my specified .blend for missing dependencies, duplicate meshes and resource bottlenecks. Rank the findings and show evidence. Do not modify the original or render. Ask for the path if missing."
+    ],
+    "blender-shot-review": [
+      "检查我指定的相机 JSON、PNG 序列或视频，给出优先复看的帧号或时间点和理由。只报告文件能证明的问题。缺路径或计划帧范围时先问我，别用示例代替。",
+      "Review my camera JSON, numbered PNGs or video. Give priority frames or timestamps and reasons based on the supplied files. Ask for missing paths or the planned frame range. Do not substitute the demo."
+    ],
+    "historical-scene-research": [
+      "按我提供的题材、旧照或史料，列一页复原台账。逐项区分有直接证据、间接推定、艺术补全，标出来源与未知处，建议两个验证机位。没收到材料就先问我。",
+      "Use my subject, photographs or sources to make a one-page reconstruction ledger. Separate direct evidence, inference and artistic choices. Cite sources, flag unknowns and suggest two views to verify. Ask if the materials are missing."
+    ]
+  };
+  function prompt(id, english, installed, look = "dusk", own = false) {
+    let task = (own ? projects : tasks)[id][english ? 1 : 0];
+    if (!own && id === "ai-blender-studio" && look === "day") task = task.replace("黄昏雨巷","日景雨巷（使用 --look day）").replace("a dusk lantern alley","a daylight lantern alley (use --look day)");
     if (installed) return "$" + id + " " + task;
     const path = ".agents/skills/" + id + "/SKILL.md";
     return english ?

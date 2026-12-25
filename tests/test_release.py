@@ -61,6 +61,14 @@ class ReleaseTests(unittest.TestCase):
                     self.assertTrue(local.is_relative_to(DOCS))
                     self.assertTrue(local.is_file())
 
+    def test_readme_sections_are_unique(self):
+        for name in ("README.md", "README.en.md"):
+            with self.subTest(file=name):
+                text = (ROOT / name).read_text(encoding="utf-8")
+                self.assertEqual(text.count("# AI Blender Studio · v"), 1)
+                headings = re.findall(r"^## (.+)$", text, re.MULTILINE)
+                self.assertEqual(len(headings), len(set(headings)))
+
     def test_document_links(self):
         for name in sorted(guard.EXPECTED):
             if not name.endswith(".md"):
@@ -87,6 +95,30 @@ class ReleaseTests(unittest.TestCase):
             self.assertNotIn("TODO", text)
             self.assertIn("$" + name, ui)
             self.assertIn('"' + name + '":', scripts)
+
+    @unittest.skipUnless(shutil.which("node"), "Install Node to check generated prompts")
+    def test_project_prompts_use_the_selected_input(self):
+        script = (DOCS / "install.js").read_text(encoding="utf-8") + """
+        const assert = require('node:assert/strict');
+        const cases = [
+          ['ai-blender-studio', '只读检查', 'Audit my'],
+          ['blender-shot-review', '我指定的相机', 'Review my'],
+          ['historical-scene-research', '我提供的题材', 'Use my subject']
+        ];
+        for (const [id, cn, en] of cases) for (const english of [false,true]) {
+          const setup = StudioInstall.prompt(id,english,false,'day',true);
+          const ready = StudioInstall.prompt(id,english,true,'day',true);
+          const demo = StudioInstall.prompt(id,english,true,'day',false);
+          assert.ok(setup.includes(StudioInstall.url));
+          assert.ok(setup.includes('.agents/skills/'+id+'/SKILL.md'));
+          assert.ok(ready.startsWith('$'+id+' '));
+          assert.ok(ready.includes(english?en:cn));
+          assert.ok(!ready.includes('.zip') && !ready.includes('--look day'));
+          assert.ok(setup.endsWith(ready.slice(id.length+2)));
+          assert.notEqual(demo,ready);
+        }
+        """
+        subprocess.run(["node", "-"], input=script.encode("utf-8"), cwd=ROOT, check=True)
 
     def test_online_entry(self):
         page = Site()

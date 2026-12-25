@@ -14,11 +14,11 @@
   <meta name="description" content="用两次 24° 转弯看懂相机曲线。选取自己的 PNG 序列、相机轨迹或视频，文件留在浏览器中。">
   <title>镜头体检 · AI Blender Studio</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=011c">
+  <link rel="stylesheet" href="style.css?v=011d">
   <link rel="stylesheet" href="try.css?v=011b">
   <script defer src="shot.js"></script>
-  <script defer src="install.js"></script>
-  <script defer src="try.js?v=011b"></script>
+  <script defer src="install.js?v=011d"></script>
+  <script defer src="try.js?v=011d"></script>
 </head>
 <body class="review">
   <header class="mast"><div class="wrap mast-inner">
@@ -98,8 +98,8 @@
     </div>
     <section class="use-now">
       <div><h2 data-en="Take it into Codex">想在自己的项目里用？</h2>
-      <p data-en="Copy the request into Codex to set up project skills and run an example. No system-wide changes.">复制下方指令发给 Codex。它会在当前项目安装技能并试跑，不改全局设置。</p></div>
-      <button id="install" class="button" data-en="Copy Codex setup">复制安装并试用指令</button>
+      <p id="setup-help">复制下方指令发给 Codex。它会在当前项目安装技能并试跑，不改全局设置。</p></div>
+      <button id="install" class="button">复制安装并试用指令</button>
       <a href="https://github.com/ch1209498273/ai-blender-studio/releases/latest/download/ai-blender-studio-skills.zip" class="plain" data-en="Download Skills ZIP ↓">下载技能包 ↓</a>
       <span id="installed" role="status"></span>
       <details><summary data-en="Show the exact request">展开查看将要复制的完整指令</summary><p id="request"></p></details>
