@@ -10,6 +10,60 @@
   const player = $("#movie");
   const screen = $("#screen");
   if (new URLSearchParams(location.search).get("muted") === "1") player.muted = true;
+  // Avoid competing with the film for bandwidth on slow connections.
+  const later = all("img[data-later]");
+  const reveal = el => {
+    if (!el.dataset.later) return;
+    el.src = el.dataset.later;
+    delete el.dataset.later;
+  };
+  if (typeof IntersectionObserver !== "undefined") {
+    const observer = new IntersectionObserver(entries=>{
+      for (const entry of entries) if (entry.isIntersecting) {
+        reveal(entry.target);
+        observer.unobserve(entry.target);
+      }
+    }, {rootMargin:"36px"});
+    for (const img of later) observer.observe(img);
+  } else later.forEach(reveal);
+
+  const feedback = $("#play-status"), quality = $("#quality");
+  const fullVideo = player.getAttribute("src"), liteVideo = quality.options[1].dataset.src;
+  const liteEnabled = !!player.canPlayType('video/webm; codecs="vp9, opus"');
+  if (!liteEnabled) $("#quality-box").hidden = true;
+  function setSource(value) {
+    const src = value === "360" && liteEnabled ? liteVideo : fullVideo;
+    player.src = src;
+    $("#video-source").href = src;
+    quality.value = src === fullVideo ? "720" : "360";
+  }
+  if (new URLSearchParams(location.search).get("lite") === "1" && liteEnabled) setSource("360");
+  function loading(failed=false) {
+    if (!screen.open) return;
+    feedback.textContent = failed ?
+      t("视频连接中断，可在下方单独打开。","Video unavailable. Try the direct link below.") :
+      liteEnabled && quality.value === "720" ?
+        t("影片缓冲中… 网络慢时可在下方选择 360p","Buffering… Choose 360p below for slower connections.") :
+        t("影片缓冲中…","Buffering the film…");
+    feedback.hidden = false;
+  }
+  player.addEventListener("waiting", () => {if (!player.paused) loading();});
+  player.addEventListener("error", () => loading(true));
+  for (const event of ["playing","pause","ended"]) player.addEventListener(event,()=>{if (!player.error) feedback.hidden=true;});
+  function startVideo() {
+    loading();
+    player.play().catch(error => {
+      if (screen.open && error.name !== "AbortError") { loading(true); player.focus(); }
+    });
+  }
+  quality.addEventListener("change",()=>{
+    const play = !player.paused || !!player.error;
+    const pos = player.currentTime;
+    player.preload = "metadata";
+    setSource(quality.value);
+    player.currentTime = pos;
+    if (play) startVideo();
+  });
   const jump = (e) => {
     if (!screen.showModal || !player.canPlayType("video/mp4") || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
@@ -17,9 +71,7 @@
     const start = Number(anchor.dataset.time);
     screen.showModal();
     player.currentTime = start;
-    player.play().catch(() => {
-      if (screen.open) player.focus();
-    });
+    startVideo();
   };
   all("[data-time]").forEach(a => a.addEventListener("click", jump));
   function closeFilm() {
@@ -31,7 +83,14 @@
     if (e.target === screen) closeFilm();
   });
   screen.addEventListener("cancel", () => player.pause());
-  screen.addEventListener("close", () => { if (!screen.open) player.pause(); });
+  screen.addEventListener("close", () => {
+    if (screen.open) return;
+    player.pause();
+    // A closed screening should not keep competing with the rest of the page.
+    player.preload = "none";
+    player.load();
+    feedback.hidden = true;
+  });
 
   const split = $("#split");
   function setSplit() {
@@ -49,7 +108,10 @@
     const shared = id === "shared";
     variant = id;
     all("[data-variant]").forEach(button => button.setAttribute("aria-pressed", button.dataset.variant === id));
-    $("#sphere-image").src = "media/" + id + ".webp";
+    const sphere = $("#sphere-image");
+    const source = "media/" + id + ".webp";
+    if (sphere.dataset.later) sphere.dataset.later = source;
+    else if (sphere.getAttribute("src")!==source) sphere.src = source;
     $("#sphere-image").alt = shared ? t("三个铜球共享一份网格", "Three copper spheres from a shared mesh")
       : t("三个铜球使用独立网格", "Three copper spheres with separate meshes");
     $("#face-count").textContent = shared ? "4,609" : "13,825";

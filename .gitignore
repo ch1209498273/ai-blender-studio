@@ -7,6 +7,8 @@ __pycache__/
 *.mp4
 !docs/media/wuchang-1871.mp4
 !docs/media/lantern-turn.mp4
+*.webm
+!docs/media/wuchang-360.webm
 *.wav
 *.exr
 *.zip

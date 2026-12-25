@@ -14,11 +14,11 @@
   <meta name="description" content="用两次 24° 转弯看懂相机曲线。选取自己的 PNG 序列、相机轨迹或视频，文件留在浏览器中。">
   <title>镜头体检 · AI Blender Studio</title>
   <link rel="icon" href="mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="try.css">
+  <link rel="stylesheet" href="style.css?v=011b">
+  <link rel="stylesheet" href="try.css?v=011b">
   <script defer src="shot.js"></script>
   <script defer src="install.js"></script>
-  <script defer src="try.js"></script>
+  <script defer src="try.js?v=011b"></script>
 </head>
 <body class="review">
   <header class="mast"><div class="wrap mast-inner">
@@ -51,7 +51,7 @@
                 <button type="button" id="eased" aria-pressed="false" data-en="Slow · 2.75 s">缓转 · 2.75 秒</button>
               </div>
             </div>
-            <div class="screen-crop"><video id="turn" preload="auto" muted playsinline src="media/lantern-turn.mp4" aria-label="实渲转角练习 / Rendered camera turn"></video></div>
+            <div class="screen-crop"><video id="turn" preload="auto" muted playsinline src="media/lantern-turn.mp4?v=011b" aria-label="实渲转角练习 / Rendered camera turn"></video><span class="loading-note" id="turn-load" role="status" data-en="Loading example…">练习片加载中…</span></div>
             <div class="scrub"><input type="range" id="seek" aria-label="查看练习帧 / Scrub the example" min="1" max="72" value="1" step="1"><output for="seek" id="now">F1</output></div>
             <p id="unsupported" hidden data-en="This browser cannot play the demo. The trajectory can still be inspected.">浏览器暂时无法播放练习片，仍可查看对应的相机轨迹。</p>
           </div>

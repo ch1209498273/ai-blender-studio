@@ -34,7 +34,7 @@ class Site(HTMLParser):
             self.chapters.append(int(fields["data-time"]))
         if "data-skill" in fields:
             self.skills.append(fields["data-skill"])
-        for key in ("src", "poster", "href"):
+        for key in ("src", "poster", "href", "data-later", "data-src"):
             if key in fields:
                 self.links.append((tag, fields[key]))
 
@@ -226,6 +226,10 @@ class ReleaseTests(unittest.TestCase):
                 self.assertNotRegex((ROOT / rel).read_text(encoding="utf-8"), guard.PRIVATE)
 
     def test_public_boundary(self):
+        self.assertEqual(
+            {n for n in guard.EXPECTED if n.endswith(".webm")}, {"docs/media/wuchang-360.webm"}
+        )
+        self.assertIn(("option", "media/wuchang-360.webm"), self.page.links)
         self.assertFalse(
             any(n.endswith((".blend", ".wav", ".exr", ".zip")) for n in guard.EXPECTED)
         )

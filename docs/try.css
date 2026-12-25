@@ -128,3 +128,5 @@
   .compare button,#play-demo{padding:7px 5px;font-size:11px}
   #panel-camera.example #finding{font-size:19px}
 }
+
+.screen-crop{position:relative}

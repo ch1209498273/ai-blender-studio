@@ -33,8 +33,8 @@ for skill in ("ai-blender-studio", "blender-shot-review", "historical-scene-rese
         EXPECTED.add(f".agents/skills/{skill}/{part}")
 MEDIA = {
     name + ".webp"
-    for name in "copies shared lantern-day lantern-dusk gate hall north river steps street study thomson tower".split()
-} | {"wuchang-1871.mp4", "lantern-turn.mp4"}
+    for name in "copies shared chapters lantern-day lantern-dusk gate hall north river steps street study thomson tower".split()
+} | {"wuchang-1871.mp4", "lantern-turn.mp4", "wuchang-360.webm"}
 EXPECTED.update("docs/media/" + name for name in MEDIA)
 
 PRIVATE = re.compile(

@@ -26,7 +26,7 @@ The first command flags frames 33–43 of a synthetic camera move using Python a
 
 ## 1871 · Beneath the Yellow Crane Tower
 
-The camera starts at eye level in a market street in Wuchang, climbs four flights of wooden stairs and moves between two windows overlooking the Yangtze. One continuous shot, 195 seconds, 4,680 frames at 24 fps. This repository includes a [720p web edition with ambient sound](docs/media/wuchang-1871.mp4). The 1080p master, original assets and complete Blender project are private.
+The camera starts at eye level in a market street in Wuchang, climbs four flights of wooden stairs and moves between two windows overlooking the Yangtze. One continuous shot, 195 seconds, 4,680 frames at 24 fps. This repository includes a [720p web edition with ambient sound](docs/media/wuchang-1871.mp4). Switch to the [360p stream](https://ch1209498273.github.io/ai-blender-studio/?lang=en&lite=1) on slower connections if your browser supports WebM. The 1080p master, original assets and complete Blender project are private.
 
 Visit the [film page](https://ch1209498273.github.io/ai-blender-studio/?lang=en). Choose a chapter, compare the Blender model with John Thomson’s photograph, or try a prompt. The film is a historical interpretation. The flight layout and the count of 84 steps are production choices.
 

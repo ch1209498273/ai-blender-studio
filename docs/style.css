@@ -79,8 +79,13 @@ h1 {font-family:var(--serif);font-weight:400;line-height:1.1;letter-spacing:.01e
 .hair {background:var(--line);height:1px;flex:1}
 .filmstrip {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.35vw,24px)}
 .frame-img {display:grid;position:relative;overflow:hidden;aspect-ratio:1.82;background:#292e2b}
-.frame-img>img {height:100%;width:100%;object-fit:cover;transition:transform .5s,opacity .35s;opacity:.9}
-.frame:hover img,.frame:focus-visible img {opacity:1;transform:scale(1.055)}
+.thumb {position:absolute;inset:0;background:url("media/chapters.webp") 0 0/300% 200% no-repeat;transition:transform .5s,opacity .35s;opacity:.9}
+.frame[data-time="67"] .thumb {background-position:50% 0}
+.frame[data-time="138"] .thumb {background-position:100% 0}
+.frame[data-time="148"] .thumb {background-position:0 100%}
+.frame[data-time="163"] .thumb {background-position:50% 100%}
+.frame[data-time="183"] .thumb {background-position:100% 100%}
+.frame:hover .thumb,.frame:focus-visible .thumb {opacity:1;transform:scale(1.055)}
 .cue {position:absolute;inset:0;display:grid;place-items:center;background:#15131342;opacity:0;transition:opacity .25s}
 .cue svg {width:36px;height:36px;border:1px solid #ffffffbb;border-radius:50%;padding:9px;background:#14161655}
 .frame:hover .cue,.frame:focus-visible .cue {opacity:1}
@@ -338,3 +343,14 @@ html:lang(en) .frame-cap {font-size:13px}
 #prompt{margin-top:12px;color:#c6cec8;font-size:14px}
 .command{gap:17px}
 @media(max-width:560px){#task{font-size:16px}.command-foot{gap:10px}}
+
+img[data-later]{visibility:hidden}
+.projection{position:relative}
+#play-status,.loading-note{position:absolute;top:50%;left:50%;max-width:92%;width:max-content;transform:translate(-50%,-50%);background:#101311d9;font-size:14px;line-height:1.7;color:#f3dac1;border-radius:4px;padding:11px 17px;text-align:center;pointer-events:none}
+#quality{font:inherit;background:#222923;padding:5px 7px;cursor:pointer;border:1px solid #fff3;border-radius:3px;color:var(--light)}
+@media(max-width:550px){
+  .screen-bottom{padding-inline:12px;gap:8px;flex-wrap:wrap}
+  .screen-bottom>span{display:none}
+  #quality{max-width:48vw}
+  #play-status{font-size:12px}
+}

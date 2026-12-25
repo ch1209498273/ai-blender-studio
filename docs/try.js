@@ -179,7 +179,10 @@
   demo.onplay = () => { cancelAnimationFrame(tick); playbackLabel(); step(); };
   demo.onpause = () => { cancelAnimationFrame(tick); playbackLabel(); cursor(); };
   demo.onseeked = cursor;
-  demo.onerror = () => { $("unsupported").hidden=false; $("play-demo").disabled=true; };
+  function showLoading() { $("turn-load").hidden = demo.readyState >= 3 || !!demo.error || demo.ended; }
+  for (const event of ["loadeddata","waiting","canplay","playing","ended","seeked"]) demo.addEventListener(event,showLoading);
+  showLoading();
+  demo.onerror = () => { $("turn-load").hidden=true; $("unsupported").hidden=false; $("play-demo").disabled=true; };
   $("play-demo").onclick = async () => {
     if (!demo.paused) { demo.pause(); return; }
     if (demo.ended || demo.currentTime >= 71/24) demo.currentTime=0;
