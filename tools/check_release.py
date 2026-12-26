@@ -16,6 +16,7 @@ SKILLS.md WORKFLOW.md CASE_STUDY.md CHANGELOG.md CONTRIBUTING.md NOTICE.md
 docs/index.html docs/style.css docs/studio.js docs/mark.svg docs/.nojekyll
 docs/try.html docs/try.js docs/try.css docs/shot.js docs/install.js
 start.py Start-Windows.cmd
+.agents/skills/ai-blender-studio/scripts/delivery.py
 .agents/skills/ai-blender-studio/scripts/lantern.py
 .agents/skills/historical-scene-research/references/exercise.md
 tests/test_workflow.py tests/test_release.py tests/smoke_blender.py

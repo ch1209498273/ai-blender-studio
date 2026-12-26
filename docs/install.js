@@ -2,7 +2,7 @@
 const StudioInstall = (() => {
   "use strict";
   const repo = "https://github.com/ch1209498273/ai-blender-studio";
-  const url = repo + "/releases/download/v0.2.0/ai-blender-studio-skills.zip";
+  const url = repo + "/releases/download/v0.2.1/ai-blender-studio-skills.zip";
   const tasks = {
     "ai-blender-studio": [
       "生成一份黄昏雨巷，给我可编辑 .blend 和实渲图。已有作品不要覆盖。没有 Blender 时先检查环境并告诉我缺什么。",

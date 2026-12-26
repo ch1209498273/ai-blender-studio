@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Fast tests. No Blender, shell network, project files, or GPU required."""
+import gzip
 import json
 from contextlib import redirect_stderr
 from io import StringIO
@@ -125,6 +126,95 @@ class TempTest(unittest.TestCase):
 
 
 class FileTests(TempTest):
+    def test_verified_log_compression(self):
+        small = self.out / "small.log"
+        small.write_bytes(b"readable")
+        self.assertEqual(studio.compact_log(small), small)
+        log = self.out / "render.log"
+        content = b"frame completed\n" * 80000
+        log.write_bytes(content)
+        compressed = studio.compact_log(log)
+        self.assertEqual(compressed.name, "render.log.gz")
+        self.assertFalse(log.exists())
+        self.assertEqual(gzip.decompress(compressed.read_bytes()), content)
+        self.assertLess(compressed.stat().st_size, len(content))
+        log.write_bytes(content * 2)
+        self.assertEqual(studio.compact_log(log), log)
+        self.assertEqual(log.read_bytes(), content * 2)
+        self.assertEqual(gzip.decompress(compressed.read_bytes()), content)
+        interrupted = self.out / "no-space.log"
+        interrupted.write_bytes(content)
+        with patch.object(studio.gzip, "open", side_effect=OSError("full")):
+            self.assertEqual(studio.compact_log(interrupted), interrupted)
+        self.assertEqual(interrupted.read_bytes(), content)
+
+    def test_clip_progress_does_not_pollute_result(self):
+        with redirect_stderr(StringIO()) as progress:
+            studio.clip_progress(dict(rendered=[2, 3], reused=[1], requested=list(range(1, 10))))
+        self.assertIn("3/9 frames verified (1 reused, 2 rendered)", progress.getvalue())
+
+    def sample_report(self):
+        folder = self.out / "screen #1"
+        folder.mkdir()
+        image = self.frame(1).rename(folder / "000001.png")
+        studio.save(folder / "checksums.json", {"1": studio.digest(image)})
+        report = self.out / "take.json"
+        data = dict(status="ok", folder=str(folder), requested=[1], source=str(self.source),
+                    inputs={str(self.source): studio.digest(self.source)}, audit=dict(fps=24))
+        studio.save(report, data)
+        return report, data, image
+
+    def test_portable_viewer_respects_existing_files(self):
+        report, data, image = self.sample_report()
+        if sys.platform == "win32":
+            data["source"] = data["source"].swapcase()
+            data["inputs"] = {data["source"]: studio.digest(self.source)}
+            studio.save(report, data)
+        args = ["deliver", str(report), "--out", str(self.out), "--title", "灯 <&> #1"]
+        with patch.object(studio, "blender_path", side_effect=AssertionError):
+            first = studio.main(args)
+        page = Path(first["page"])
+        self.assertFalse(first["reused"])
+        self.assertTrue(studio.main(args)["reused"])
+        html = page.read_text(encoding="utf-8")
+        self.assertIn("灯 &lt;&amp;&gt; #1", html)
+        self.assertIn("screen%20%231/000001.png", html)
+        self.assertNotIn(str(self.out), html)
+        self.assertNotIn("<script", html)
+        self.assertNotIn("<video", html)
+        page.write_text("creator's edit")
+        self.assertNotEqual(studio.main(args)["page"], first["page"])
+        self.assertEqual(page.read_text(), "creator's edit")
+        with self.assertRaisesRegex(ValueError, "poster"):
+            studio.main(args + ["--poster", "9"])
+        image.write_bytes(b"bad")
+        with self.assertRaisesRegex(ValueError, "poster"):
+            studio.main(args)
+        self.source.write_bytes(b"manual edit")
+        with self.assertRaisesRegex(ValueError, "file changed"):
+            studio.main(args)
+
+    def test_viewer_rejects_outside_and_wrong_movie(self):
+        report, data, image = self.sample_report()
+        args = ["deliver", str(report), "--out", str(self.out)]
+        m = self.out / "test.mp4"
+        m.write_bytes(b"old movie")
+        data["movie"] = dict(file=str(m), sha256=studio.digest(m), audio=False)
+        studio.save(report, data)
+        m.write_bytes(b"manually changed")
+        with self.assertRaisesRegex(ValueError, "Movie"):
+            studio.main(args)
+        with tempfile.TemporaryDirectory() as other:
+            data["movie"]["file"] = str(Path(other) / "foreign.mp4")
+            studio.save(report, data)
+            with self.assertRaisesRegex(ValueError, "local project"):
+                studio.main(args)
+        data["status"] = "blocked"
+        studio.save(report, data)
+        with self.assertRaisesRegex(ValueError, "successful"):
+            studio.main(args)
+        self.assertFalse(list(self.out.glob("*.html")))
+
     def test_portable_blender_location_is_limited(self):
         names = ["blender-4.5.9-windows-x64", "blender-4.5.12-windows-x64",
                  "blender-4.5.99-windows-x64-copy", "blender-4.6.4-windows-x64"]

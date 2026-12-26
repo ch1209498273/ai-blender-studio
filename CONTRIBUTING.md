@@ -18,7 +18,7 @@
 
 ```powershell
 New-Item -ItemType Directory -Force -Path dist | Out-Null
-git archive --format=zip --output=dist/ai-blender-studio-skills.zip v0.2.0 .agents/skills SKILLS.md requirements.txt LICENSE start.py Start-Windows.cmd
+git archive --format=zip --output=dist/ai-blender-studio-skills.zip v0.2.1 .agents/skills SKILLS.md requirements.txt LICENSE start.py Start-Windows.cmd
 ```
 
 ## GitHub Pages

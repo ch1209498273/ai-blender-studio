@@ -1,6 +1,6 @@
 # 开放范围和鸣谢 / Licensing and attribution
 
-AI Blender Studio v0.2.0 combines open source tools with a separately licensed film showcase. A license on one part does not cover the others.
+AI Blender Studio v0.2.1 combines open source tools with a separately licensed film showcase. A license on one part does not cover the others.
 
 |内容 / Scope|许可 / Terms|
 |---|---|

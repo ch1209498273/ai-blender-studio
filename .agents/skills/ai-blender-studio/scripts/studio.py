@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime, timezone
 import hashlib
+import gzip
 import json
 import os
 from pathlib import Path
@@ -16,7 +17,7 @@ import tempfile
 
 from resources import MIB, blender_path, budget, exclusive, execute, snapshot
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 TOOLS = Path(__file__).resolve().parent
 WORKER = TOOLS / "worker.py"
 PROJECT_FOLDERS = (
@@ -40,6 +41,32 @@ PROJECT_FOLDERS = (
 def digest(path):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def compact_log(path):
+    """Keep small logs readable. Never discard a log without checking the new copy."""
+    archive = path.with_suffix(".log.gz")
+    if not path.is_file() or path.stat().st_size < MIB or archive.exists():
+        return path
+    try:
+        with path.open("rb") as original, gzip.open(archive, "xb", compresslevel=3) as zipped:
+            shutil.copyfileobj(original, zipped)
+        with gzip.open(archive, "rb") as verify:
+            matches = hashlib.file_digest(verify, "sha256").hexdigest() == digest(path)
+        if matches and archive.stat().st_size < path.stat().st_size:
+            path.unlink()
+            return archive
+        archive.unlink()
+    except (OSError, EOFError, zlib.error):
+        return path
+    return path
+
+
+def clip_progress(report):
+    kept, made = len(report["reused"]), len(report["rendered"])
+    total = len(report["requested"])
+    print(f"clip: {kept + made}/{total} frames verified ({kept} reused, {made} rendered)",
+          file=sys.stderr, flush=True)
 
 
 def save(path, payload):
@@ -390,6 +417,8 @@ def process(exe, src, out, frames=(), device="CPU", fixture=None, track=None, *,
             )
             pending = list(missing)
             report["status"] = "rendering"
+            if clip:
+                clip_progress(report)
             while pending:
                 # Reuse the bounded preview worker and keep verified batches across interruptions.
                 batch, pending = pending[:8], pending[8:]
@@ -397,12 +426,17 @@ def process(exe, src, out, frames=(), device="CPU", fixture=None, track=None, *,
                 preview(exe, src, device, report, prior,
                         {i: missing[i] for i in batch}, record, log, needs)
                 save(path, report)
+                if clip:
+                    clip_progress(report)
             if not all(valid_png(p, record.get(str(i))) for i, p in files.items()):
                 raise ValueError("Missing or invalid frames after preview.")
             if clip:
+                print("clip: verifying MP4", file=sys.stderr, flush=True)
                 report["movie"] = encode_preview(exe, files, record, report, log)
         report["growth"] = growth(baseline, report)
         report["status"] = "review" if report["growth"] or audit["warnings"] else "ok"
+        if log.is_file():
+            report["log"] = str(compact_log(log))
         return report
     except Exception as err:
         report["status"] = "blocked"
@@ -564,9 +598,15 @@ def main(argv=None):
         ("audit", "Inspect a trusted .blend file; optionally sample its camera."),
         ("preview", "Audit and render 1-8 small Cycles frames."),
         ("clip", "Render a short consecutive sample and assemble a silent MP4 in Blender."),
+        ("deliver", "Create a local viewing page from a completed preview report."),
     ]:
         cmd = sub.add_parser(name, help=desc)
-        cmd.add_argument("--out", type=Path, default=Path("runs"))
+        cmd.add_argument("--out", type=Path, default=Path(".") if name=="deliver" else Path("runs"))
+        if name == "deliver":
+            cmd.add_argument("report", type=Path, help="Path to build, preview or clip report JSON.")
+            cmd.add_argument("--title", help="Short title for the viewer and its filename.")
+            cmd.add_argument("--poster", type=int, help="Poster frame from this report.")
+            continue
         if name != "init":
             cmd.add_argument(
                 "--blender", help="Blender executable; defaults to BLENDER_EXE or PATH."
@@ -587,6 +627,13 @@ def main(argv=None):
             cmd.add_argument("--track", type=int, nargs=2, metavar=("START", "END"))
     args = cli.parse_args(argv)
     out = args.out.resolve()
+    if args.command == "deliver":
+        from delivery import deliver
+
+        try:
+            return deliver(args.report, out, args.title, args.poster, digest, valid_png)
+        except (KeyError, AttributeError, TypeError, IndexError) as err:
+            raise ValueError("Expected a valid build, preview or clip report.") from err
     out.mkdir(parents=True, exist_ok=True)
     if args.command == "init":
         return init_workspace(out)

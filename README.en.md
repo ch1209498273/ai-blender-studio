@@ -1,4 +1,4 @@
-# AI Blender Studio · v0.2.0
+# AI Blender Studio · v0.2.1
 
 **Send the repository link to your AI agent, then describe your shot.** Open a project folder in an agent such as Codex with GitHub access, local execution and image viewing.
 
@@ -10,9 +10,9 @@ Install this skill in my current project https://github.com/ch1209498273/ai-blen
 Make a tiny mail submarine that delivers a letter to an underwater post box. Give me an editable Blender scene and a short animation.
 ```
 
-Choose any subject. The agent writes an original Blender scene, inspects real renders from multiple cameras and checks motion. Ask for changes in plain language. Keep the versioned script, .blend, short silent preview and review notes.
+Choose any subject. The agent writes an original Blender scene, inspects real renders from multiple cameras and checks motion. Ask for changes in plain language. Open the local HTML viewing page in the project folder for the movie, poster and editable file. Keep the whole project together. The page uses relative links and creates no extra media copies.
 
-**For the installing agent** · Read [project setup](SKILLS.md#install). On request, extract the [small skills bundle](https://github.com/ch1209498273/ai-blender-studio/releases/download/v0.2.0/ai-blender-studio-skills.zip) to a separate temporary directory, inspect it, then run `python start.py --install "absolute/path/to/project" --guide`. In an empty project this adds an AGENTS.md entry for future sessions. Preserve existing rules and files. Read the installed `.agents/skills/ai-blender-studio/SKILL.md`. Start with the user's own brief. No automatic demo. Requires Blender 4.5 LTS and Python 3.11+ for 3D work. The tools do not contain an AI model.
+**For the installing agent** · Read [project setup](SKILLS.md#install). On request, extract the [small skills bundle](https://github.com/ch1209498273/ai-blender-studio/releases/download/v0.2.1/ai-blender-studio-skills.zip) to a separate temporary directory, inspect it, then run `python start.py --install "absolute/path/to/project" --guide`. In an empty project this adds an AGENTS.md entry for future sessions. Preserve existing rules and files. Read the installed `.agents/skills/ai-blender-studio/SKILL.md`. Start with the user's own brief. No automatic demo. Requires Blender 4.5 LTS and Python 3.11+ for 3D work. The tools do not contain an AI model.
 
 [Try shot review](https://ch1209498273.github.io/ai-blender-studio/try.html?lang=en) · [Get Codex prompts](https://ch1209498273.github.io/ai-blender-studio/?lang=en#skills) · [Download Skills ZIP](https://github.com/ch1209498273/ai-blender-studio/releases/latest/download/ai-blender-studio-skills.zip) · [Watch the film](https://ch1209498273.github.io/ai-blender-studio/?lang=en) · [中文](README.md) · [Workflow reference](WORKFLOW.md) · [Media and licensing](NOTICE.md)
 

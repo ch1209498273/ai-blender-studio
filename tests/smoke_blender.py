@@ -28,6 +28,9 @@ def command(script, *tokens, blocked=False):
         raise RuntimeError(
             f"Unexpected exit {proc.returncode} for {tokens}:\n{proc.stderr}\n{proc.stdout}"
         )
+    if tokens[0] == "clip" and not blocked:
+        if "frames verified" not in proc.stderr or "verifying MP4" not in proc.stderr:
+            raise RuntimeError("Missing batch progress")
     return json.loads(proc.stdout)
 
 
@@ -104,6 +107,11 @@ def check_authored_scene(invoke, root, options):
     require(len(clip["rendered"]) == 9 and clip["reused"] == [1, 6, 12], "Shot frames discarded")
     require(command(REVIEW, "--track", clip["camera"])["camera"]["last"] == 12, "Track missing")
     require(Path(movie["file"]).stat().st_size > 100, "Missing MP4")
+    viewer = invoke("deliver", clip["report"], "--title", "New film", "--poster", 6)
+    page = Path(viewer["page"]).read_text(encoding="utf-8")
+    require("<video" in page and Path(movie["file"]).name in page, "Clip missing from viewer")
+    require("000006.png" in page and "new%20idea.blend" in page, "Viewer paths do not match")
+    require("REVIEW.md" in page and str(root) not in page, "Non-portable viewing page")
     repeat = preview_clip()
     require(repeat["movie"]["reused"] and not repeat["rendered"], "Repeated work")
     (Path(clip["folder"]) / "000007.png").write_bytes(b"incomplete")

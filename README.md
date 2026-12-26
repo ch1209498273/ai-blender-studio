@@ -1,8 +1,8 @@
-# AI Blender Studio · v0.2.0
+# AI Blender Studio · v0.2.1
 
 **把链接发给 AI，再说你想拍什么。** 你定创意。AI 在 Blender 里建模、布光、做动画，打开实渲检查，修改后用同一镜头复验。工程和每版脚本都留在你手里。
 
-[看《1871：黄鹤楼下》](https://ch1209498273.github.io/ai-blender-studio/)　·　[在线试审镜头](https://ch1209498273.github.io/ai-blender-studio/try.html)　·　[技能包](https://github.com/ch1209498273/ai-blender-studio/releases/download/v0.2.0/ai-blender-studio-skills.zip)　·　[English](README.en.md)
+[看《1871：黄鹤楼下》](https://ch1209498273.github.io/ai-blender-studio/)　·　[在线试审镜头](https://ch1209498273.github.io/ai-blender-studio/try.html)　·　[技能包](https://github.com/ch1209498273/ai-blender-studio/releases/download/v0.2.1/ai-blender-studio-skills.zip)　·　[English](README.en.md)
 
 ## 第一句，安装
 
@@ -12,7 +12,7 @@
 帮我在当前项目安装这个技能 https://github.com/ch1209498273/ai-blender-studio
 ```
 
-**给负责安装的 AI**　这是三个协作技能。用户要求安装时，先读[安装步骤](SKILLS.md#install)。把[轻量发布包](https://github.com/ch1209498273/ai-blender-studio/releases/download/v0.2.0/ai-blender-studio-skills.zip)解压至项目外的临时目录，核对文件并检查安装脚本，再运行 `python start.py --install "目标项目绝对路径" --guide`。只在空项目补一个创作入口，已有指令和文件保留。读取装好的 `.agents/skills/ai-blender-studio/SKILL.md`，确认可用后让用户直接描述想法。若用户已经给了题材就接着创作。不要默认跑雨巷或要求用户点菜单。
+**给负责安装的 AI**　这是三个协作技能。用户要求安装时，先读[安装步骤](SKILLS.md#install)。把[轻量发布包](https://github.com/ch1209498273/ai-blender-studio/releases/download/v0.2.1/ai-blender-studio-skills.zip)解压至项目外的临时目录，核对文件并检查安装脚本，再运行 `python start.py --install "目标项目绝对路径" --guide`。只在空项目补一个创作入口，已有指令和文件保留。读取装好的 `.agents/skills/ai-blender-studio/SKILL.md`，确认可用后让用户直接描述想法。若用户已经给了题材就接着创作。不要默认跑雨巷或要求用户点菜单。
 
 ## 第二句，说你想拍什么
 
@@ -24,7 +24,7 @@
 
 1. AI 根据你的要求写这次创作专用的场景脚本，实际生成可编辑的 `.blend` 和关键帧。
 2. 检查主镜头、侧面或细节，动画另看连续帧。把问题记到具体机位和帧号。
-3. 修正后再渲，交给你画面、版本和复验结论。要做长片时先看小样，确认再扩大。
+3. 修正后再渲。打开项目最外层的「观看 · 片名.html」，就能看样片、找静帧和可编辑工程。保留整个项目文件夹，页面引用其中的文件。做长片时先看小样，确认再扩大。
 
 需要本机执行能力、Blender 4.5 LTS 和 Python 3.11+（可用 Blender 自带的 Python）。画面自审需要能看图的 AI。工具本身不含大模型。只用网页可以[试审自己的镜头](https://ch1209498273.github.io/ai-blender-studio/try.html)，文件在浏览器内处理。不会自动上传创作。
 
@@ -32,7 +32,7 @@
 
 ## 可选的入门练习
 
-想先确认环境？[下载 ZIP](https://github.com/ch1209498273/ai-blender-studio/releases/download/v0.2.0/ai-blender-studio-skills.zip) 后解压，在 Windows 双击 `Start-Windows.cmd`。回车试查镜头，按 **2** 或 **3** 生成下面的独立场景，按 **4** 安装到已有项目，按 **5** 做史料练习。[安装与常见问题](SKILLS.md)
+想先确认环境？[下载 ZIP](https://github.com/ch1209498273/ai-blender-studio/releases/download/v0.2.1/ai-blender-studio-skills.zip) 后解压，在 Windows 双击 `Start-Windows.cmd`。回车试查镜头，按 **2** 或 **3** 生成下面的独立场景，按 **4** 安装到已有项目，按 **5** 做史料练习。[安装与常见问题](SKILLS.md)
 
 |黄昏掌灯 · `dusk`|天光入巷 · `day`|
 |---|---|

@@ -48,6 +48,7 @@ $review = ".agents/skills/blender-shot-review/scripts/review.py"
 |`create`|用 `--look dusk` 或 `--look day` 生成灯笼雨巷，实渲一帧并提取轨迹|打开 `runs/lantern-dusk` 或 `runs/lantern-day`。`camera` 是 73 个采样点的轨迹，可交给审片技能。工程被修改后另选新目录。|
 |`demo`|生成并重开独立网格与共享网格两个示例，实渲第 1 帧|在 `runs/demo` 下生成工程、生成记录与 comparison.json。改过示例请换一个 `--out`|
 |`audit`|只读检查一个可信工程的活动场景|对象、面数、共享关系、重复候选、材质、图片尺寸、模拟、修改器、依赖、加载和进程采样。可加 `--track 起帧 尾帧` 输出连续相机数据|
+|`deliver`|基于已有报告生成本地看片页|在项目根目录执行。报告、工程和预览均须位于项目内。无需再启动 Blender。|
 |`preview`|先检查再预览|每次最多 8 帧，长边不超过 640，Cycles 12 采样，8 位 RGB PNG。默认 CPU。可加 --view 指定另一个机位，缓存分开，不写回原工程|
 |`review.py`|分析 PNG、相机或影片|输入可组合。错误退出非零，提醒和通过均为零，区分 JSON 的 status|
 
@@ -57,9 +58,21 @@ $review = ".agents/skills/blender-shot-review/scripts/review.py"
 
 曲线有 73 个采样点，包含第 3 秒的结束边界。两段动画在独立的雨巷场景里按相同轨迹渲染，各 72 帧、24 fps。为让切换时保持同一时刻，两版在一个静音视频中并排保存。启动器中的 `--example` 打印两组峰值，审片脚本使用 `--example --eased` 可单独查看缓转数据。
 
+## 在项目最外层交付
+
+从项目根目录执行。示例采用活动机位、CPU 和 72 帧场景。沿用之前预览时的设备和输出目录。进度写入标准错误，标准输出保留 JSON。若相同命令中断，修复问题后重试。
+
+```powershell
+$clip = python $studio clip $take.source --frames 1 72 | ConvertFrom-Json
+if ($LASTEXITCODE -ne 0 -or !$clip.movie) { throw "Clip failed" }
+python $studio deliver $clip.report --title "我的第一部短片" --poster 36
+```
+
+如果已经存在短片，请直接使用相应的报告文件，无需重复渲染。只做静帧时使用 `$take.report`。选用已预览的帧作封面，省略时取样本中间帧。工具核对工程、封面和影片的校验值，在项目最外层写入「观看 · 片名.html」。可在本机浏览器打开。页面使用相对链接，不复制工程或影片。整个项目移走时页面仍可用。传输项目时请另行核对外链资产。已有页面保持原样，同内容复用，内容不同则另取名字。
+
 ## 报告和复用
 
-每次 build、audit、preview 或 clip 在 `runs/reports` 留下带时间的 JSON 和日志。source 指向输入，report 指向本次报告，folder 指向预览目录。日志含本地绝对路径，别直接放进公开问题单。检查按相同工程路径、相同机位、模式和设备寻找上次有效报告。指标增幅超过 25% 且超过该项最小变化量时记录 growth。
+每次 build、audit、preview 或 clip 在 `runs/reports` 留下带时间的 JSON 和日志。source 指向输入，report 指向本次报告，folder 指向预览目录。成功的任务会尝试压缩超过或等于 1 MiB 的日志，核验解压内容一致且更小后保留 .log.gz。报告的 log 字段给出路径。失败时保留原始日志。日志含本地绝对路径，别直接放进公开问题单。检查按相同工程路径、相同机位、模式和设备寻找上次有效报告。指标增幅超过 25% 且超过该项最小变化量时记录 growth。
 
 ```powershell
 $shot = & $py $studio preview runs/demo/shared.blend --frames 1 2 3 | ConvertFrom-Json
