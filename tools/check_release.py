@@ -40,7 +40,7 @@ MEDIA = {
 } | {"wuchang-1871.mp4", "lantern-turn.mp4", "wuchang-360.webm"}
 SHORTS = {"tidepost": (55, 93, 115), "lily": (1, 34, 64)}
 for film, frames in SHORTS.items():
-    MEDIA.update({film + ".mp4", film + ".webp"})
+    MEDIA.update({film + ".mp4", film + "-av1.mp4", film + ".webp"})
     MEDIA.update(f"{film}-{frame:03d}-{side}.webp" for frame in frames for side in ("a", "b"))
 EXPECTED.update("docs/media/" + name for name in MEDIA)
 

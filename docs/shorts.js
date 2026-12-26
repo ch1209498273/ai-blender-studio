@@ -30,7 +30,8 @@
     player.querySelector(".short-retry").hidden = true;
     indicator.hidden = false;
     percent.textContent = "";
-    request.open("GET",video.src);
+    const compact = video.dataset.compact && video.canPlayType('video/mp4; codecs="av01.0.01M.08"') === "probably";
+    request.open("GET", compact ? video.dataset.compact : video.src);
     request.responseType = "blob";
     request.onprogress = event => {
       if (event.lengthComputable && event.total) {
@@ -47,10 +48,14 @@
         action();
       } else {
         start.hidden = false;
-        if (request.status) player.querySelector(".short-retry").hidden = false;
+        if (request.status) {
+          delete video.dataset.compact;
+          player.querySelector(".short-retry").hidden = false;
+        }
       }
     };
     request.onerror = () => {
+      delete video.dataset.compact;
       player.querySelector(".short-retry").hidden = false;
     };
     request.send();

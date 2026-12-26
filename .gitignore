@@ -9,6 +9,8 @@ __pycache__/
 !docs/media/lantern-turn.mp4
 !docs/media/tidepost.mp4
 !docs/media/lily.mp4
+!docs/media/tidepost-av1.mp4
+!docs/media/lily-av1.mp4
 *.webm
 !docs/media/wuchang-360.webm
 *.wav

@@ -38,7 +38,7 @@ class Site(HTMLParser):
             self.skills.append(fields["data-skill"])
         if "data-locate" in fields:
             (self.cues if tag == "button" else self.proofs).append(int(fields["data-locate"]))
-        for key in ("src", "poster", "href", "data-later", "data-src"):
+        for key in ("src", "poster", "href", "data-later", "data-src", "data-compact"):
             if key in fields:
                 self.links.append((tag, fields[key]))
 
@@ -85,6 +85,9 @@ class ReleaseTests(unittest.TestCase):
                 self.assertEqual(page.proofs, list(guard.SHORTS[film]))
                 self.assertEqual(len(set(page.cues)), 4)
                 self.assertTrue(all(1 <= frame <= length for frame in page.cues + page.proofs))
+                for current in (self.page, page):
+                    self.assertIn(("video", f"media/{film}-av1.mp4"), current.links)
+                    self.assertIn(("a", f"media/{film}.mp4"), current.links)
                 for ext in ("mp4", "webp"):
                     asset = ("video", f"media/{film}.{ext}")
                     self.assertIn(asset, self.page.links)
@@ -357,7 +360,8 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(
             {n for n in guard.EXPECTED if n.endswith(".mp4")},
             {"docs/media/wuchang-1871.mp4", "docs/media/lantern-turn.mp4",
-             "docs/media/tidepost.mp4", "docs/media/lily.mp4"},
+             "docs/media/tidepost.mp4", "docs/media/lily.mp4",
+             "docs/media/tidepost-av1.mp4", "docs/media/lily-av1.mp4"},
         )
         self.assertRegex("D:" + "/" + "Users" + "/sample/note", guard.PRIVATE)
         self.assertRegex("ghp_" + "X" * 32, guard.PRIVATE)

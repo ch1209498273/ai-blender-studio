@@ -17,6 +17,8 @@ AI Blender Studio v0.2.1 combines open source tools with a separately licensed f
 
 两部短片均由 AI 按试用创意编写独立场景脚本，经 Blender 实渲、审看和修改后输出。网页对照图取自对应版本的同帧渲染，文件名中的 `a` 是修改前，`b` 是修改后。相机调整和检查机位另作标注。两部作品均未使用外部模型、图像或录音。
 
+每片提供 H.264 和 AV1 两份 MP4。网站在支持 AV1 的浏览器中优先加载体积更小的 `-av1.mp4`。两个版本都来自同一组 640 × 360、24 fps 渲染帧，音轨保持一致。「单独播放」链接指向 H.264 版。Both encodings use the same rendered frames and soundtrack. The direct MP4 links use H.264.
+
 - [深海邮局 · Tidepost](https://ch1209498273.github.io/ai-blender-studio/tidepost.html) · 7 秒，168 帧。海报为第 37 帧的单独高清渲染。水声、气泡及机械拟音单独合成后混入影片。Original synthesized foley was added in post.
 - [睡莲灯 · Lily Light](https://ch1209498273.github.io/ai-blender-studio/lily.html) · 3 秒，72 帧，海报取自主镜头第 64 帧。无声。Silent film.
 
