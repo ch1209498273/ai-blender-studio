@@ -4,13 +4,71 @@
   const all = selector => [...document.querySelectorAll(selector)];
   const options = new URLSearchParams(location.search);
   const players = all("video");
+  // The two short films are under 2.5 MB each. Fetch just the selected short
+  // once, on demand, so that a slow connection does not interrupt the action.
+  let transfer;
+  function prepare(video, ready) {
+    if (transfer?.video === video) {
+      transfer.ready = ready;
+      return;
+    }
+    transfer?.cancel();
+    players.forEach(other => { if (other !== video && !other.paused) other.pause(); });
+    if (!/^https?:$/.test(location.protocol) || video.src.startsWith("blob:")) {
+      ready();
+      return;
+    }
+    const player = video.closest(".short-player");
+    const indicator = player.querySelector(".short-buffer");
+    const start = player.querySelector(".short-start");
+    const cancel = indicator.querySelector("button");
+    const percent = indicator.querySelector("b");
+    const request = new XMLHttpRequest();
+    transfer = {video, ready, cancel: () => request.abort()};
+    cancel.onclick = transfer.cancel;
+    start.hidden = true;
+    player.querySelector(".short-retry").hidden = true;
+    indicator.hidden = false;
+    percent.textContent = "";
+    request.open("GET",video.src);
+    request.responseType = "blob";
+    request.onprogress = event => {
+      if (event.lengthComputable && event.total) {
+        percent.textContent = Math.floor(100 * event.loaded / event.total) + "%";
+      }
+    };
+    request.onloadend = () => {
+      const action = transfer.ready;
+      transfer = null;
+      indicator.hidden = true;
+      cancel.onclick = null;
+      if (request.status === 200 && request.response?.size) {
+        video.src = URL.createObjectURL(request.response);
+        action();
+      } else {
+        start.hidden = false;
+        if (request.status) player.querySelector(".short-retry").hidden = false;
+      }
+    };
+    request.onerror = () => {
+      player.querySelector(".short-retry").hidden = false;
+    };
+    request.send();
+  }
   // Keep the tower film and the two shorts from playing over one another.
   for (const movie of players) {
     movie.addEventListener("play", () => {
+      transfer?.cancel();
       for (const other of players) if (other !== movie && !other.paused) other.pause();
     });
   }
-  window.addEventListener("pagehide", () => players.forEach(movie => movie.pause()));
+  window.addEventListener("pagehide", event => {
+    transfer?.cancel();
+    for (const movie of players) {
+      movie.pause();
+      if (!event.persisted && movie.src.startsWith("blob:")) URL.revokeObjectURL(movie.src);
+    }
+  });
 
   function showControls(player) {
     player.querySelector("video").controls = true;
@@ -27,13 +85,13 @@
     }
     video.controls = false;
     button.hidden = false;
-    button.addEventListener("click", () => {
+    button.addEventListener("click", () => prepare(video, () => {
       showControls(player);
       video.focus({preventScroll:true});
       video.play().catch(error => {
-        if (error.name !== "AbortError") fallback.hidden = false;
+        if (error.name !== "AbortError" && error.name !== "NotAllowedError") fallback.hidden = false;
       });
-    });
+    }));
     video.addEventListener("error", () => {
       showControls(player);
       fallback.hidden = false;
@@ -42,6 +100,21 @@
   }
 
   if (!document.body.classList.contains("short-film")) return;
+  // Keep stills further down the page from competing for first playback.
+  const reveal = image => {
+    image.src = image.dataset.later;
+    delete image.dataset.later;
+  };
+  if (typeof IntersectionObserver !== "undefined") {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        reveal(entry.target);
+        observer.unobserve(entry.target);
+      }
+    }, {rootMargin:"96px 0px"});
+    all("img[data-later]").forEach(image => observer.observe(image));
+  } else all("img[data-later]").forEach(reveal);
+
   const $ = selector => document.querySelector(selector);
   const video = $(".viewer video");
   const landmarks = all(".cue-points button");
@@ -84,25 +157,27 @@
       link.hidden = false;
       link.addEventListener("click", event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        video.pause();
-        // Keep native controls from covering the reflected light while inspecting.
-        $(".short-start").hidden = true;
-        $(".short-player").classList.add("inspecting");
-        video.controls = false;
-        tools.hidden = false;
-        $("#frame-readout").textContent = "…";
-        requested = Number(link.dataset.locate);
-        if (video.readyState) seek();
-        else if (video.preload === "none" || video.error) {
-          video.preload = "auto";
-          video.load();
-        }
         if (link.tagName === "A") {
           event.preventDefault();
           back.setAttribute("href", "#" + link.closest(".proof").id);
-          $("#resume").focus({preventScroll:true});
           $(".viewer").scrollIntoView({block:"center"});
         }
+        prepare(video, () => {
+          video.pause();
+          // Keep native controls from covering the reflected light while inspecting.
+          $(".short-start").hidden = true;
+          $(".short-player").classList.add("inspecting");
+          video.controls = false;
+          tools.hidden = false;
+          $("#frame-readout").textContent = "…";
+          requested = Number(link.dataset.locate);
+          if (video.readyState) seek();
+          else if (video.preload === "none" || video.error) {
+            video.preload = "auto";
+            video.load();
+          }
+          if (link.tagName === "A") $("#resume").focus({preventScroll:true});
+        });
       });
     }
   }

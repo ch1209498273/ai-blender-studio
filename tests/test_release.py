@@ -91,8 +91,10 @@ class ReleaseTests(unittest.TestCase):
                     self.assertIn(asset, page.links)
                 expected = [f"media/{film}-{f:03d}-{side}.webp"
                             for f in page.proofs for side in ("a", "b")]
-                self.assertEqual([url for tag, url in page.links
-                                  if tag == "img" and url.startswith(f"media/{film}-")], expected)
+                # Deferred stills and the no-script fallback must show the same pair.
+                for attribute in ("data-later", "src"):
+                    images = re.findall(rf'<img [^>]*?{attribute}="(media/{film}-[^"]+)"', source)
+                    self.assertEqual(images, expected)
                 for tag, link in page.links:
                     url = urlsplit(link)
                     if url.scheme:
