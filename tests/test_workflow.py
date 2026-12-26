@@ -77,6 +77,24 @@ class BudgetTests(unittest.TestCase):
         result = resources.budget(self.state | {"gpu": None}, self.needs | {"gpu": 0})
         self.assertEqual(result["gpu"], 0)
 
+    def test_available_commit_and_measured_previews(self):
+        with self.assertRaisesRegex(ValueError, "Windows commit"):
+            resources.budget(self.state | {"commit_available": 4095}, self.needs)
+        limits = resources.budget(self.state | {"commit_available": 4096}, self.needs)
+        self.assertEqual(limits["ram"], 2048)
+        self.assertIn("commit", resources.stop_reason(
+            self.state | {"commit_available": 2047}, limits, 1000))
+        self.assertEqual(studio.preview_ram(None), 2048)
+        self.assertEqual(studio.preview_ram(980), 1536)
+        self.assertGreaterEqual(studio.preview_ram(2000), 2700)
+
+    def test_short_clip_inclusive_bounds(self):
+        self.assertEqual(studio.clip_frames([3, 6], 24), [3, 4, 5, 6])
+        self.assertEqual(len(studio.clip_frames([0, 191], 24)), 192)
+        for args in [([-1, 3], 24), ([3, 3], 24), ([1, 193], 60), ([0, 96], 12), ([1, 3], 0)]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                studio.clip_frames(*args)
+
     def test_limits_and_growth(self):
         self.assertEqual(studio.check_frames([6, 2, 2]), [2, 6])
         with self.assertRaises(ValueError):
@@ -103,6 +121,16 @@ class TempTest(unittest.TestCase):
 
 
 class FileTests(TempTest):
+    def test_portable_blender_location_is_limited(self):
+        names = ["blender-4.5.9-windows-x64", "blender-4.5.12-windows-x64",
+                 "blender-4.5.99-windows-x64-copy", "blender-4.6.4-windows-x64"]
+        for name in names:
+            p = self.out / "Tools" / name / "blender.exe"
+            p.parent.mkdir(parents=True)
+            p.touch()
+        self.assertEqual(resources.portable_blender([self.out]).parent.name, names[1])
+        self.assertIsNone(resources.portable_blender([self.out / "missing"]))
+
     def test_cache_identity(self):
         img = self.frame(1)
         sha = studio.digest(img)
@@ -115,6 +143,8 @@ class FileTests(TempTest):
         args = ({"x": "a"}, "4.5", "CPU", None)
         self.assertNotEqual(key(*args), key({"x": "b"}, *args[1:]))
         self.assertNotEqual(key(*args), key(*args[:2], "OPTIX", "123"))
+        self.assertNotEqual(key(*args), key(*args, view="Reverse"))
+        self.assertNotEqual(key(*args, view="Detail"), key(*args, view="Reverse"))
 
     def test_dependency_receipt(self):
         resource = self.out / "texture.png"
@@ -148,6 +178,11 @@ class FileTests(TempTest):
         worker.assert_not_called()
         record = next(self.out.rglob("*Z.json"))
         self.assertEqual(json.loads(record.read_text(encoding="utf-8"))["status"], "blocked")
+        author = self.out / "my scene.py"
+        author.write_text("def build(): pass")
+        with patch.object(studio, "snapshot", return_value=state), self.assertRaises(ValueError):
+            studio.build(None, author, self.out, "CPU", [1])
+        self.assertFalse((self.out / "shots").exists())
 
     def test_frame_ranges_and_corruption(self):
         self.frame(2)

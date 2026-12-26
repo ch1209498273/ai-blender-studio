@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import sys
 import shutil
 import subprocess
@@ -18,10 +19,23 @@ except ModuleNotFoundError:
 
 MIB = 1 << 20
 RAM_RESERVE = 6144
+COMMIT_RESERVE = 2048
 GPU_RESERVE = 1536
 DISK_RESERVE = 51200
 SYSTEM_RESERVE = 10240
 THREADS = max(1, min(8, (os.cpu_count() or 2) // 2))
+
+
+def portable_blender(roots):
+    """Look only in the conventional Tools/Blender-4.5.x folders, never crawl a drive."""
+    candidates = []
+    for root in roots:
+        for directory in (root / "Tools").glob("blender-4.5.*"):
+            match = re.fullmatch(r"blender-4\.5\.(\d+)-windows-(?:x64|arm64)", directory.name, re.I)
+            exe = directory / "blender.exe"
+            if match and exe.is_file() and not exe.is_symlink() and exe.resolve() == exe:
+                candidates.append((int(match[1]), exe))
+    return max(candidates, default=(None, None))[1]
 
 
 def blender_path(explicit=None):
@@ -42,12 +56,23 @@ def blender_path(explicit=None):
         )
         if default.is_file():
             exe = default
+        else:
+            import ctypes
+
+            mask = ctypes.windll.kernel32.GetLogicalDrives()
+            fixed = (Path(f"{chr(65+i)}:/") for i in range(26) if mask & (1 << i))
+            exe = portable_blender(
+                root for root in fixed if ctypes.windll.kernel32.GetDriveTypeW(str(root)) == 3
+            )
     if not exe and path == "blender" and sys.platform == "darwin":
         installed = Path("/Applications/Blender.app/Contents/MacOS/Blender")
         if installed.is_file():
             exe = installed
     if not exe:
-        raise ValueError("Blender 4.5 not found. Set BLENDER_EXE or use --blender PATH.")
+        raise ValueError(
+            "Blender 4.5 LTS not found. Check existing installs first. "
+            "Pass --blender PATH to the executable without changing global settings."
+        )
     return Path(exe).resolve()
 
 
@@ -140,7 +165,7 @@ def peak_bytes(proc):
 def snapshot(output):
     total, available = available_memory()
     system = os.getenv("SystemDrive", "") + "/"
-    return dict(
+    state = dict(
         cpu=platform.processor() or platform.machine(),
         total_threads=os.cpu_count(),
         threads=THREADS,
@@ -150,6 +175,14 @@ def snapshot(output):
         system_disk=shutil.disk_usage(system).free // MIB,
         gpu=gpu_snapshot(),
     )
+    if os.name == "nt":
+        import ctypes
+
+        m = (ctypes.c_ulonglong * 8)(64)
+        if not ctypes.windll.kernel32.GlobalMemoryStatusEx(m):
+            raise ctypes.WinError()
+        state["commit_available"] = m[4] // MIB
+    return state
 
 
 def budget(state, needs):
@@ -160,6 +193,11 @@ def budget(state, needs):
     )
     if state["system_disk"] < SYSTEM_RESERVE:
         raise ValueError("System disk has less than 10 GiB free.")
+    if "commit_available" in state:
+        headroom = state["commit_available"] - COMMIT_RESERVE
+        if needs["ram"] > headroom:
+            raise ValueError(f"Windows commit: need {needs['ram']} MiB, available budget {headroom} MiB")
+        limits["ram"] = min(limits["ram"], headroom)
     card = state["gpu"]
     if needs["gpu"]:
         if not card:
@@ -207,6 +245,8 @@ def stop_reason(state, limits, peak):
         free = state[key]
         if free < reserve:
             return f"{label}: {free} MiB free, reserve {reserve} MiB"
+    if state.get("commit_available", COMMIT_RESERVE) < COMMIT_RESERVE:
+        return "Windows commit reserve below 2 GiB"
     if limits["gpu"]:
         gpu = state["gpu"]
         if not gpu:

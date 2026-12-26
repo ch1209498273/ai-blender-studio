@@ -23,7 +23,7 @@
         reveal(entry.target);
         observer.unobserve(entry.target);
       }
-    }, {rootMargin:"36px"});
+    }, {rootMargin:"-66px 0px 36px"});
     for (const img of later) observer.observe(img);
   } else later.forEach(reveal);
 
@@ -140,6 +140,18 @@
     return [btn.dataset.skill, [label.textContent, label.dataset.en]];
   }));
   const selected = new URLSearchParams(location.search).get("task");
+  const examples = $("#examples");
+  if (selected || location.hash === "#use") examples.open = true;
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#use") examples.open = true;
+  });
+  $("#setup-copy").addEventListener("click", async () => {
+    const target = $("#setup-text"), text = target.textContent;
+    const copied = await StudioInstall.copy(text,target);
+    if (target.textContent === text) $("#setup-status").textContent = copied ?
+      t("已复制。把这句话发到创作项目里的 AI 对话。","Copied. Send this to your AI in the project folder.") :
+      t("已选中安装请求，请手动复制。","Request selected. Copy it manually.");
+  });
   const requested = Object.keys(jobs).find(key => jobs[key].key === selected);
   let own = !!requested, currentSkill = requested || "ai-blender-studio", installed = false, look = "dusk";
   function selectSkill(id) {
@@ -203,7 +215,11 @@
   const alts = all("[data-alt-en]").map(el => [el, el.alt]);
   selectSkill(currentSkill);
   $("#language").addEventListener("click", () => {
+    const skills = $("#skills");
+    const before = skills.getBoundingClientRect();
+    const keepPlace = before.top < innerHeight * .55 && before.bottom > $(".mast").offsetHeight;
     english = !english;
+    $("#setup-status").textContent = "";
     document.documentElement.lang = english ? "en" : "zh-Hans";
     document.title = t("1871：黄鹤楼下", "1871 · Beneath the Yellow Crane Tower") + " · AI Blender Studio";
     localized.forEach(([el, original]) => {
@@ -217,6 +233,10 @@
     showVariant(variant);
     selectSkill(currentSkill);
     setSplit();
+    // Translated paragraphs above the skill section can wrap onto extra lines.
+    if (keepPlace) {
+      window.scrollBy({top:skills.getBoundingClientRect().top - before.top,behavior:"instant"});
+    }
     updateNav();
   });
 

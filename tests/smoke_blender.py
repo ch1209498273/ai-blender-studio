@@ -36,6 +36,83 @@ def require(condition, message):
         raise AssertionError(message)
 
 
+TINY_SCENE = '''"""A standalone animated prop. No example scene or external asset."""
+import bpy
+from mathutils import Vector
+
+
+def build():
+    s = bpy.context.scene
+    assert not s.objects
+    s.render.resolution_x, s.render.resolution_y = 192, 108
+    s.render.resolution_percentage = 100
+    s.frame_end, s.render.fps = 12, 24
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2)
+    prop = bpy.context.object
+    for frame, x in [(1, -1.5), (12, 1.5)]:
+        prop.location.x = x
+        prop.keyframe_insert(data_path="location", frame=frame)
+    bpy.ops.object.light_add(type="AREA", location=(0, -3, 3))
+    bpy.context.object.data.energy = 400
+    for name, loc in [("Main", (0, -9, 0)), ("Reverse", (4, 6, 4))]:
+        bpy.ops.object.camera_add(location=loc)
+        cam = bpy.context.object
+        cam.name = name
+        cam.rotation_euler = (-Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+        if name == "Main":
+            s.camera = cam
+            s.timeline_markers.new("start", frame=1).camera = cam
+            for f in (1, 12):
+                cam.keyframe_insert(data_path="rotation_euler", frame=f)
+            cam.rotation_mode = "QUATERNION"
+    s.frame_set(3)
+'''
+
+
+def check_authored_scene(invoke, root, options):
+    script = root / "new idea.py"
+    script.write_text(TINY_SCENE, encoding="utf-8")
+    first = invoke("build", script, *options)
+    require(first["rendered"] == [3], "Builder ignored selected frame")
+    require(first["visual_review"] == "pending", "An automatic result claimed visual approval")
+    require(any("keys inactive" in w for w in first["warnings"]), "Inactive camera keys missed")
+    require(Path(first["notes"]).is_file(), "No handoff for another session")
+    snapshot = Path(first["builder"])
+    original = Path(first["source"])
+    before = original.read_bytes()
+    script.write_text(TINY_SCENE.replace('= "QUATERNION"', '= "XYZ"'), encoding="utf-8")
+    take = invoke("build", script, "--frames", 1, 6, 12, *options)
+    source = Path(take["source"])
+    require(source != original and not take["warnings"], "Revised take lost or still broken")
+    require(snapshot.read_text(encoding="utf-8") == TINY_SCENE, "Old script changed")
+    require(original.read_bytes() == before, "Old Blender file changed")
+    report = json.loads(Path(take["report"]).read_text(encoding="utf-8"))
+    require(report["prior"] == first["report"], "Lost comparison across versions")
+    checked = source.read_bytes()
+    reverse = invoke("preview", source, "--view", "Reverse", "--frames", 1, *options)
+    require(reverse["folder"] != take["folder"], "Camera previews share a cache key")
+    require(reverse["active_view"] == "Reverse", "Wrong preview camera")
+    require(Path(reverse["images"][0]).read_bytes() != Path(take["images"][0]).read_bytes(),
+            "Timeline marker silently overrode preview camera")
+
+    def preview_clip():
+        return invoke("clip", source, "--frames", 1, 12, *options)
+
+    clip = preview_clip()
+    movie = clip["movie"]
+    require(movie["frames"] == 12 and movie["size"] == [192, 108], "Invalid clip metadata")
+    require(len(clip["rendered"]) == 9 and clip["reused"] == [1, 6, 12], "Shot frames discarded")
+    require(command(REVIEW, "--track", clip["camera"])["camera"]["last"] == 12, "Track missing")
+    require(Path(movie["file"]).stat().st_size > 100, "Missing MP4")
+    repeat = preview_clip()
+    require(repeat["movie"]["reused"] and not repeat["rendered"], "Repeated work")
+    (Path(clip["folder"]) / "000007.png").write_bytes(b"incomplete")
+    fixed = preview_clip()
+    require(fixed["rendered"] == [7], "Repair changed good frames")
+    require(checked == source.read_bytes(), "Preview changed the project")
+    return dict(takes=2, views=take["views"], clip_frames=movie["frames"], repaired=fixed["rendered"])
+
+
 def check(root, device):
     def invoke(name, *args):
         return command(STUDIO, name, *args, "--out", root)
@@ -81,12 +158,14 @@ def check(root, device):
     again = preview()
     require(not again["rendered"] and again["reused"] == [1, 2, 3], "Cache is not stable")
     require(hashlib.sha256(source.read_bytes()).hexdigest() == sha, "The project was changed")
+    custom = check_authored_scene(invoke, root, options)
     print(
         json.dumps(
             dict(
                 status="ok",
                 device=device,
                 comparison=stats["comparison"],
+                authored=custom,
                 peak=motion["camera"]["peaks"]["speed_m_s"],
                 repaired=repaired["rendered"],
                 reused=again["reused"],

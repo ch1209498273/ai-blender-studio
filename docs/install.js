@@ -2,7 +2,7 @@
 const StudioInstall = (() => {
   "use strict";
   const repo = "https://github.com/ch1209498273/ai-blender-studio";
-  const url = repo + "/releases/download/v0.1.1/ai-blender-studio-skills.zip";
+  const url = repo + "/releases/download/v0.2.0/ai-blender-studio-skills.zip";
   const tasks = {
     "ai-blender-studio": [
       "生成一份黄昏雨巷，给我可编辑 .blend 和实渲图。已有作品不要覆盖。没有 Blender 时先检查环境并告诉我缺什么。",
@@ -37,8 +37,8 @@ const StudioInstall = (() => {
     if (installed) return "$" + id + " " + task;
     const path = ".agents/skills/" + id + "/SKILL.md";
     return english ?
-      "In this project only, add the three Codex skills from " + url + " . Extract to a temporary folder, check the contents, and copy only missing skill folders under .agents/skills. Keep existing files. Read " + path + " and use it immediately. " + task :
-      "请从 " + url + " 下载技能包，解压到临时目录检查，只将缺少的三个技能目录复制到当前项目的 .agents/skills，不覆盖、不装到全局。马上读取 " + path + " 并照它执行。" + task;
+      "In this project only, add the three Codex skills from " + url + " . Unzip to a temporary directory. Check the files, then run start.py --install with this project path and --guide. Preserve existing files. Read " + path + " and use it immediately. " + task :
+      "请从 " + url + " 下载技能包，解压到临时目录并检查文件。用 start.py --install 加当前项目路径和 --guide 安装到项目。保留已有文件，不装到全局。马上读取 " + path + " 并照它执行。" + task;
   }
   async function copy(text, target) {
     try {

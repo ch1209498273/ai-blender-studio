@@ -13,6 +13,14 @@ SKILLS = BASE / ".agents" / "skills"
 NAMES = ("ai-blender-studio", "blender-shot-review", "historical-scene-research")
 STUDIO = SKILLS / NAMES[0] / "scripts" / "studio.py"
 REVIEW = SKILLS / NAMES[1] / "scripts" / "review.py"
+PROJECT_GUIDE = """# Blender 创作项目
+
+用户描述想做的三维场景、动画或对当前作品的修改时，先读
+[AI Blender Studio](.agents/skills/ai-blender-studio/SKILL.md) 并查看最新工程和审片记录。
+用户说出题材即可开始。使用真实 Blender 创建原创工程、看实渲、修正并复验。
+已有素材只读保留。只问建议时先回答。镜头审查、史料查证按需要选用同目录的另两个技能。
+其他工作遵循各自的要求。
+"""
 
 
 def run(script, *args):
@@ -35,11 +43,29 @@ def run(script, *args):
     return json.loads(proc.stdout)
 
 
-def install(project):
+def parent_installation(project):
+    """Do not add duplicate skills below a repository that already provides them."""
+    root = next((p for p in (project, *project.parents) if (p / ".git").exists()), None)
+    if not root or root == project:
+        return None
+    for parent in project.parents:
+        skills = parent / ".agents" / "skills"
+        if any((skills / name / "SKILL.md").is_file() for name in NAMES):
+            return parent
+        if parent == root:
+            break
+    return None
+
+
+def install(project, guide=False):
     project = Path(project).expanduser().resolve(strict=True)
     if not project.is_dir() or project in {Path.home(), Path(project.anchor)}:
         raise ValueError("请选择已经存在的项目文件夹，不能选择主目录或磁盘根目录。")
+    parent = parent_installation(project)
+    if parent:
+        raise ValueError(f"同一仓库的上级目录已有技能，请先核对并沿用。没有重复安装。{parent}")
     folder = project / ".agents" / "skills"
+    fresh = not any(p.name != ".git" for p in project.iterdir())
     for path in [folder.parent, folder]:
         if path.is_symlink() or path.resolve() != path or (path.exists() and not path.is_dir()):
             raise ValueError("目标目录经过链接或被占用，请换一个项目目录。")
@@ -66,13 +92,23 @@ def install(project):
                 and (dest / p.relative_to(src)).read_bytes() == p.read_bytes()
                 for p in files
             ):
-                raise ValueError(f"已有不同内容，已保留原文件，请使用新的项目文件夹。{dest}")
+                raise ValueError(f"已有其他版本或本地修改，原文件已保留。请核对原技能，或另选项目。{dest}")
             result["unchanged"].append(name)
         else:
             pending.append((src, dest))
     for src, dest in pending:
         shutil.copytree(src, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         result["installed"].append(src.name)
+    if guide and fresh:
+        entry = project / "AGENTS.md"
+        with entry.open("x", encoding="utf-8", newline="\n") as f:
+            f.write(PROJECT_GUIDE)
+        result["guide"] = True
+    for name in NAMES:
+        for path in (SKILLS / name).rglob("*"):
+            if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
+                if (folder / name / path.relative_to(SKILLS / name)).read_bytes() != path.read_bytes():
+                    raise ValueError(f"安装后文件核对未通过 {name}")
     return result
 
 
@@ -133,7 +169,11 @@ def main(argv=None):
     mode.add_argument("--create", choices=("day", "dusk"), help="Render the lantern alley")
     parser.add_argument("--out", default="runs")
     parser.add_argument("--blender", help="Path to Blender 4.5 LTS")
+    parser.add_argument("--guide", action="store_true",
+                        help="With --install, add Blender routing to AGENTS.md in an empty project only")
     args = parser.parse_args(argv)
+    if args.guide and not args.install:
+        parser.error("--guide requires --install PROJECT")
     if not any([args.install, args.example, args.create, args.history]):
         print("\nAI Blender Studio  |  1  立即试一次镜头检查（无需 Blender）")
         print("                       2  生成黄昏雨巷 + .blend")
@@ -152,11 +192,14 @@ def main(argv=None):
         elif choice != "1":
             raise ValueError("未选择有效操作，没有修改文件。")
     if args.install:
-        result = install(args.install)
+        result = install(args.install, args.guide)
         print(
             f"安装了 {len(result['installed'])} 个技能，已有 {len(result['unchanged'])} 个相同版本。"
         )
-        print("在 Codex 打开该项目，输入 $blender-shot-review 帮我检查内置示例。")
+        if result.get("guide"):
+            print("已在空项目的 AGENTS.md 写入三维创作入口，便于新对话继续。")
+        print("技能已逐个核对。直接告诉 AI 你想做什么。")
+        print("例如，做一艘在海底送信的小潜艇。先给我看画面，再做一段短动画。")
     elif args.history:
         history(args.out)
     elif args.create:

@@ -96,6 +96,16 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn("$" + name, ui)
             self.assertIn('"' + name + '":', scripts)
 
+    def test_single_link_for_new_users(self):
+        url = "https://github.com/ch1209498273/ai-blender-studio"
+        website = (DOCS / "index.html").read_text(encoding="utf-8")
+        for file, phrase in [("README.md", "帮我在当前项目安装这个技能"),
+                             ("README.en.md", "Install this skill in my current project")]:
+            words = phrase + " " + url
+            self.assertIn(words, website)
+            self.assertIn(words, (ROOT / file).read_text(encoding="utf-8"))
+        self.assertLess(website.index('id="setup-copy"'), website.index('id="examples"'))
+
     @unittest.skipUnless(shutil.which("node"), "Install Node to check generated prompts")
     def test_project_prompts_use_the_selected_input(self):
         script = (DOCS / "install.js").read_text(encoding="utf-8") + """
@@ -181,6 +191,41 @@ class ReleaseTests(unittest.TestCase):
             local.write_text("edited", encoding="utf-8")
             self.launch(cli, "--install", dest, blocked=True)
             self.assertEqual(local.read_text(encoding="utf-8"), "edited")
+
+    def test_parent_skills_not_duplicated_in_same_repository(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root, cli = Path(tmp), ROOT / "start.py"
+            (root / ".git").mkdir()
+            self.launch(cli, "--install", root, "--guide")
+            child = root / "shots" / "lake"
+            child.mkdir(parents=True)
+            self.launch(cli, "--install", child, "--guide", blocked=True)
+            self.assertEqual(list(child.iterdir()), [])
+            (child / ".git").mkdir()
+            self.assertIn("安装了 3", self.launch(cli, "--install", child, "--guide"))
+
+    def test_guide_only_for_empty_projects(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cli = ROOT / "start.py"
+            for state in ("new", "git", "existing", "instructions"):
+                dest = Path(tmp) / state
+                dest.mkdir()
+                guide = dest / "AGENTS.md"
+                if state == "git":
+                    (dest / ".git").mkdir()
+                if state == "existing":
+                    (dest / "notes.md").write_text("original")
+                if state == "instructions":
+                    guide.write_text("keep my instructions")
+                self.launch(cli, "--install", dest, "--guide")
+                self.assertIn("已有 3", self.launch(cli, "--install", dest, "--guide"))
+                if state in ("new", "git"):
+                    self.assertIn(".agents/skills/ai-blender-studio/SKILL.md",
+                                  guide.read_text(encoding="utf-8"))
+                elif state == "existing":
+                    self.assertFalse(guide.exists())
+                else:
+                    self.assertEqual(guide.read_text(), "keep my instructions")
 
     @unittest.skipUnless(shutil.which("node"), "Install Node to check the browser calculations")
     def test_web_and_cli_agree(self):

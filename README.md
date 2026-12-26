@@ -1,26 +1,38 @@
-# AI Blender Studio · v0.1.1
+# AI Blender Studio · v0.2.0
 
-**把一句创作想法变成可编辑、能复查的 Blender 工程。**
+**把链接发给 AI，再说你想拍什么。** 你定创意。AI 在 Blender 里建模、布光、做动画，打开实渲检查，修改后用同一镜头复验。工程和每版脚本都留在你手里。
 
-从第一张参考照片到一次连续的摄影机运动，创作者决定想看见什么，AI 协助查证、搭建、渲染和复验。这里开放三个 Codex Skills 与一套可独立运行的小样工具。
+[看《1871：黄鹤楼下》](https://ch1209498273.github.io/ai-blender-studio/)　·　[在线试审镜头](https://ch1209498273.github.io/ai-blender-studio/try.html)　·　[技能包](https://github.com/ch1209498273/ai-blender-studio/releases/download/v0.2.0/ai-blender-studio-skills.zip)　·　[English](README.en.md)
 
-**[在线试审镜头](https://ch1209498273.github.io/ai-blender-studio/try.html)　[复制 Codex 指令](https://ch1209498273.github.io/ai-blender-studio/#skills)　[只下载技能包 ↓](https://github.com/ch1209498273/ai-blender-studio/releases/latest/download/ai-blender-studio-skills.zip)　[看《1871：黄鹤楼下》](https://ch1209498273.github.io/ai-blender-studio/)**　[English](README.en.md)
+## 第一句，安装
 
-**已经有自己的文件？**　[检查我的 .blend](https://ch1209498273.github.io/ai-blender-studio/?task=scene#use)　·　[审看我的镜头](https://ch1209498273.github.io/ai-blender-studio/?task=shot#use)　·　[整理我的史料](https://ch1209498273.github.io/ai-blender-studio/?task=history#use)
-
-点进任一项，复制指令，发给 Codex 时附上文件路径或来源。这三个入口直接处理你的任务，跳过练习。
-
-## 第一次用，先查一段镜头
-
-**有 Codex**　打开一个项目，复制下方指令发送。它会在这个项目中添加技能，试查一段 3 秒的相机轨迹。只需 Python 3.11+。正确运行后会提示复看第 33–43 帧，转速峰值在第 38 帧。
+让能读 GitHub、操作本机文件和运行 Blender 的 AI 打开你的创作文件夹，例如在 Codex 里新建一个空项目。发送这一句。
 
 ```text
-请从 https://github.com/ch1209498273/ai-blender-studio/releases/download/v0.1.1/ai-blender-studio-skills.zip 下载并检查技能包，解压后只向本项目的 .agents/skills 添加缺少的技能，保留已有文件。读取 .agents/skills/blender-shot-review/SKILL.md，运行内置相机练习，告诉我复看哪几帧。
+帮我在当前项目安装这个技能 https://github.com/ch1209498273/ai-blender-studio
 ```
 
-**手边没有 Codex**　直接[打开镜头体检](https://ch1209498273.github.io/ai-blender-studio/try.html)，点击播放，对比急转和缓转。也可以拖动提示线，或选自己的相机 JSON、PNG 序列、视频。网页在浏览器内处理文件。视频可以记时间点，检查相机转速需要轨迹数据。
+**给负责安装的 AI**　这是三个协作技能。用户要求安装时，先读[安装步骤](SKILLS.md#install)。把[轻量发布包](https://github.com/ch1209498273/ai-blender-studio/releases/download/v0.2.0/ai-blender-studio-skills.zip)解压至项目外的临时目录，核对文件并检查安装脚本，再运行 `python start.py --install "目标项目绝对路径" --guide`。只在空项目补一个创作入口，已有指令和文件保留。读取装好的 `.agents/skills/ai-blender-studio/SKILL.md`，确认可用后让用户直接描述想法。若用户已经给了题材就接着创作。不要默认跑雨巷或要求用户点菜单。
 
-**喜欢用菜单**　[下载 ZIP](https://github.com/ch1209498273/ai-blender-studio/releases/latest/download/ai-blender-studio-skills.zip) 并解压。Windows 双击 `Start-Windows.cmd`，直接回车试查镜头。按 **2** 做黄昏、**3** 做白天、**4** 把技能装到自己的项目、**5** 准备史料练习。菜单需要 Python 3.11+，生成场景需要 Blender 4.5 LTS。也可以运行 `python start.py --create dusk`。[安装与常见问题](SKILLS.md)
+## 第二句，说你想拍什么
+
+```text
+我想做一艘在海底送信的小潜艇。把能改的工程和一小段动画给我。
+```
+
+题材随你换。只要静帧，也可以说「我想看到月面温室刚刚开花的样子」。有了画面，接着说「让信投进去以后再亮灯」就可以继续。
+
+1. AI 根据你的要求写这次创作专用的场景脚本，实际生成可编辑的 `.blend` 和关键帧。
+2. 检查主镜头、侧面或细节，动画另看连续帧。把问题记到具体机位和帧号。
+3. 修正后再渲，交给你画面、版本和复验结论。要做长片时先看小样，确认再扩大。
+
+需要本机执行能力、Blender 4.5 LTS 和 Python 3.11+（可用 Blender 自带的 Python）。画面自审需要能看图的 AI。工具本身不含大模型。只用网页可以[试审自己的镜头](https://ch1209498273.github.io/ai-blender-studio/try.html)，文件在浏览器内处理。不会自动上传创作。
+
+**已有项目**　[检查我的 .blend](https://ch1209498273.github.io/ai-blender-studio/?task=scene#use)　·　[审看我的镜头](https://ch1209498273.github.io/ai-blender-studio/?task=shot#use)　·　[整理我的史料](https://ch1209498273.github.io/ai-blender-studio/?task=history#use)
+
+## 可选的入门练习
+
+想先确认环境？[下载 ZIP](https://github.com/ch1209498273/ai-blender-studio/releases/download/v0.2.0/ai-blender-studio-skills.zip) 后解压，在 Windows 双击 `Start-Windows.cmd`。回车试查镜头，按 **2** 或 **3** 生成下面的独立场景，按 **4** 安装到已有项目，按 **5** 做史料练习。[安装与常见问题](SKILLS.md)
 
 |黄昏掌灯 · `dusk`|天光入巷 · `day`|
 |---|---|
@@ -28,16 +40,16 @@
 
 这是同一套入门场景的两张实渲图。工程中可编辑店铺、灯笼、石板和摄影机。运行后打开 `runs/lantern-dusk/lantern.blend` 或同目录的 `preview.png`。
 
-## 在自己的项目里用
+## 直接调用单个技能
 
 [首次安装并选任务](https://ch1209498273.github.io/ai-blender-studio/#skills)　·　[安装与常见问题](SKILLS.md)
 
 已装好技能时，复制任意一条发给 Codex。也可以在本仓库根目录打开 Codex，输入 `$` 选择技能。列表还没刷新时，让它直接读取对应的 `SKILL.md` 即可。
 
-**[搭场景](.agents/skills/ai-blender-studio/SKILL.md)**　需要 Blender 4.5 LTS。可以把黄昏改成白天。
+**[搭场景](.agents/skills/ai-blender-studio/SKILL.md)**　直接描述画面，示例题材可替换。
 
 ```text
-$ai-blender-studio 生成一份黄昏雨巷，给我可编辑工程和实渲图，保留已有文件。
+$ai-blender-studio 做一座浮在云层上的气象站，风标随风转动。给我可编辑工程和短片，保留原件。
 ```
 
 **[查自己的镜头](.agents/skills/blender-shot-review/SKILL.md)**　把相机轨迹 JSON 或 PNG 序列的路径一起发过去。检查 PNG 时附上计划起止帧。
@@ -94,7 +106,7 @@ $studio = ".agents/skills/ai-blender-studio/scripts/studio.py"
 
 1. **确定问题**。从单张参考图出发，列出能看清的结构、看不见的地方和需要创作者决定的取舍。
 2. **保留完整空间**。按空间分区、链接资产。先看主镜头，再换到侧后方检验。原件只读，工程另存。
-3. **先用小样付出试错成本**。审查贴图、基础网格、修改器、模拟和缺失依赖。只渲染少量代表帧，保留可比的改动前后图。
+3. **先做小样**。审查贴图、基础网格、修改器、模拟和缺失依赖。只渲染少量代表帧，保留可比的改动前后图。
 4. **按帧复验**。看正常速度下的走位，再检查相机峰值。输入变化会产生新的预览目录，损坏的预览帧可以单独补算。
 
 详见 [CLI 操作、资源边界与报告](WORKFLOW.md) 和 [贡献与验证](CONTRIBUTING.md)。在 Windows、Python 3.12 与 Blender 4.5.17 LTS 环境完成了本地验证。其他平台需要实测。

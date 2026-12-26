@@ -143,6 +143,20 @@ def inspect_scene(s):
         sims.append(["scene", "rigid", "unbaked"])
     if not s.camera:
         (warnings if args["asset"] else errors).append("missing active camera")
+    else:
+        # Keying Euler channels on a quaternion camera silently leaves the view fixed.
+        anim = s.camera.animation_data
+        active = {"QUATERNION": "rotation_quaternion", "AXIS_ANGLE": "rotation_axis_angle"}.get(
+            s.camera.rotation_mode, "rotation_euler"
+        )
+        if anim and anim.action:
+            other = {
+                f.data_path for f in anim.action.fcurves
+                if f.data_path in {"rotation_quaternion", "rotation_axis_angle", "rotation_euler"}
+                and f.data_path != active and not f.mute and len(f.keyframe_points) > 1
+            }
+            for prop in sorted(other):
+                warnings.append(f"camera {s.camera.name}: {prop} keys inactive, using {active}")
     if any(
         n.type == "OUTPUT_FILE" and not n.mute
         for t in [*(a.node_tree for a in data.scenes), *data.node_groups]
@@ -194,7 +208,11 @@ def inspect_scene(s):
     return dict(
         start=s.frame_start,
         end=s.frame_end,
+        current=s.frame_current,
+        active_view=s.camera.name if s.camera else None,
+        views=sorted(o.name for o in objects if o.type == "CAMERA"),
         fps=s.render.fps / s.render.fps_base,
+        rate=[s.render.fps, s.render.fps_base],
         materials=len(data.materials),
         packed_images=sum(bool(i.packed_file) for i in data.images),
         actions=len(data.actions),
@@ -256,10 +274,64 @@ def configure_device(name):
     return selected
 
 
+def author():
+    """Run only an intentionally supplied, trusted, local Python scene builder."""
+    import runpy
+
+    if src.exists():
+        raise FileExistsError(src)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    entry = runpy.run_path(args["builder"]).get("build")
+    if not callable(entry):
+        raise ValueError("Define build() in the scene script")
+    entry()
+    if src.exists() or bpy.data.filepath:
+        raise ValueError("The builder must leave saving to AI Blender Studio")
+    bpy.context.preferences.filepaths.save_version = 0
+    if "FINISHED" not in bpy.ops.wm.save_as_mainfile(filepath=str(src), compress=True):
+        raise RuntimeError("Cannot save scene")
+
+
+def encode():
+    """Join already verified, consecutive images with Blender's own sequence editor."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    s = bpy.context.scene
+    r = s.render
+    frames = [Path(p) for p in args["images"]]
+    w, h = data.images.load(str(frames[0])).size[:]
+    r.resolution_x, r.resolution_y = w - w % 2, h - h % 2
+    r.resolution_percentage = 100
+    r.fps, r.fps_base = args["rate"]
+    s.frame_start, s.frame_end = 1, len(frames)
+    strip = s.sequence_editor_create().strips.new_image("Preview", str(frames[0]), 1, 1)
+    for p in frames[1:]:
+        strip.elements.append(p.name)
+    strip.frame_final_duration = len(frames)
+    s.view_settings.view_transform = "Standard"
+    s.view_settings.look = "None"
+    r.use_sequencer = True
+    r.image_settings.file_format = "FFMPEG"
+    r.ffmpeg.format = "MPEG4"
+    r.ffmpeg.codec = "H264"
+    r.ffmpeg.constant_rate_factor = "HIGH"
+    r.ffmpeg.audio_codec = "NONE"
+    r.filepath = str(src)
+    if src.exists() or "FINISHED" not in bpy.ops.render.render(animation=True):
+        raise RuntimeError("Unable to encode preview")
+    movie = data.movieclips.load(str(src))
+    if movie.frame_duration != len(frames) or tuple(movie.size) != (r.resolution_x, r.resolution_y):
+        raise ValueError("Preview dimensions or frame count failed verification")
+    return dict(frames=len(frames), size=list(movie.size), fps=movie.fps, audio=False)
+
+
 def main():
     if bpy.app.version[:2] != (4, 5):
         raise RuntimeError("This release targets Blender 4.5 LTS")
-    if args.get("fixture") in {"day", "dusk"}:
+    if args["mode"] == "encode":
+        return encode()
+    if args.get("builder"):
+        author()
+    elif args.get("fixture") in {"day", "dusk"}:
         import runpy
 
         runpy.run_path(str(Path(__file__).with_name("lantern.py")))["build"](src, args["fixture"])
@@ -272,6 +344,16 @@ def main():
         raise RuntimeError("Could not load project")
     elapsed = time.perf_counter() - start
     scene = bpy.context.scene
+    view = args.get("view")
+    if view:
+        camera = scene.objects.get(view)
+        if not camera or camera.type != "CAMERA":
+            raise ValueError("Unknown camera: " + view)
+        # Camera markers otherwise rebind the camera during frame changes and render.
+        for marker in scene.timeline_markers:
+            if marker.camera is not None:
+                marker.camera = None
+        scene.camera = camera
     info = dict(
         blender=bpy.app.version_string, engine=scene.render.engine, load_s=round(elapsed, 4)
     )
@@ -302,6 +384,8 @@ def main():
     for frame, path in args["jobs"]:
         start = time.perf_counter()
         scene.frame_set(frame)
+        if view:
+            scene.camera = camera
         if max(r.resolution_x, r.resolution_y) * r.resolution_percentage > 64000:
             raise ValueError("resolution exceeds preview cap")
         r.filepath = path

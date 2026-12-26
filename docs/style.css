@@ -31,7 +31,7 @@ svg {height:1.25em;width:1.25em;stroke:currentColor;stroke-width:1.6;stroke-line
 .wrap {width:min(calc(100% - 2 * var(--gap)),1520px);margin-inline:auto}
 .skip {position:fixed;top:-120px;left:20px;padding:8px 20px;z-index:10;background:var(--light);color:var(--ink)}
 .skip:focus {top:10px}
-.mast {position:sticky;top:0;z-index:6;background:#121514f5;backdrop-filter:blur(20px);border-bottom:1px solid #ffffff12}
+.mast {position:sticky;top:0;z-index:6;background:#121514f5;backdrop-filter:blur(20px);border-bottom:1px solid #ffffff12;overflow-anchor:none}
 .mast-inner,.mast-end,.brand,nav,#language,.hero-actions,.text-link,.button,.film-credit,.eyebrow,.section-line,.frame-cap,.source-link,figcaption,.scene-cue,.command-head,#copy,.screen-top,.screen-bottom {display:flex;align-items:center}
 .mast-inner {height:var(--header);justify-content:space-between;gap:20px}
 .brand {font:630 19px/1.1 var(--sans);letter-spacing:-.035em;gap:12px;white-space:nowrap}
@@ -305,7 +305,19 @@ html:lang(en) .frame-cap {font-size:13px}
 .tool-links{flex-wrap:wrap;margin-top:25px;gap:17px 32px;font-size:15px}
 .tool-links a{font-weight:550;color:var(--rust)}
 .tool-links a:hover{text-decoration:underline;text-underline-offset:5px}
-.tool-links a.button{background:#212d27;color:#f5e8d5;height:46px}
+.first-use{list-style:none;padding:0;margin:26px 0 0;counter-reset:step}
+.first-use li{display:flex;gap:1.2rem;align-items:center;counter-increment:step;padding:20px 0;border-top:1px solid var(--dark-line)}
+.first-use li:before{content:"0"counter(step);align-self:flex-start;font:15px/1.6 var(--mono);color:var(--rust)}
+.first-use li div{flex:1;min-width:0}
+.first-use p{color:#454941;margin-top:6px;line-height:1.7;font-size:16px;overflow-wrap:anywhere}
+#setup-text{user-select:all}
+#setup-copy{background:#212d27;color:#f5e8d5;height:46px}
+#setup-copy:hover{background:#374d41}
+#setup-copy svg{width:17px;height:17px}
+#setup-status{font-size:15px;color:var(--rust);font-weight:600}
+#examples+.how{margin-top:0}
+#examples[open]+.how{margin-top:24px}
+#examples>.task-source{margin-top:0}
 .modes{gap:5px;font:14px/1.2 var(--sans);flex-wrap:wrap}
 .modes button{padding:8px 13px;border-radius:3px;color:#c4c5c4}
 .modes button[aria-pressed=true]{background:#42473e;color:#fff6e5}
@@ -350,11 +362,13 @@ html:lang(en) .frame-cap {font-size:13px}
   .alley>div{width:100%}
   .alley span{padding:4px 6px;font-size:12px;left:4px;bottom:4px}
   .tool-links{gap:14px 20px;font-size:14px}
-  .tool-links a.button{width:100%}
+  .first-use li{flex-wrap:wrap;gap:12px}
+  .first-use p{font-size:15px}
+  #setup-copy{width:100%}
   .modes button{padding-inline:10px}
 }
 
-#task{font:17px/1.8 var(--sans)}
+#task{font:17px/1.8 var(--sans);color:inherit;margin:0}
 .command .request {font-size:14px;color:#ebceaf;margin:0;border:0;padding:0}
 .command .request summary{display:list-item;padding:0;cursor:pointer}
 .command .request summary:hover{color:white}

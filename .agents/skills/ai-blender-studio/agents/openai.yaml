@@ -1,4 +1,4 @@
 interface:
   display_name: "AI Blender Studio"
-  short_description: "黄昏雨巷，预览与可编辑 Blender 工程"
-  default_prompt: "请用 $ai-blender-studio 生成黄昏雨巷，给我一张实渲图和可编辑工程，保留现有作品。"
+  short_description: "说出你的创意，制作可编辑的三维场景、渲染样片并看图迭代"
+  default_prompt: "用 $ai-blender-studio 按我描述的题材创作。先实渲并看图，修正问题后给我样片和可编辑工程。"

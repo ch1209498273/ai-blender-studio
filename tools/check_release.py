@@ -24,6 +24,7 @@ tools/check_release.py tools/showcase_sha256.json
 .agents/skills/ai-blender-studio/scripts/studio.py
 .agents/skills/ai-blender-studio/scripts/worker.py
 .agents/skills/ai-blender-studio/references/production.md
+.agents/skills/ai-blender-studio/references/authoring.md
 .agents/skills/blender-shot-review/scripts/review.py
 .agents/skills/historical-scene-research/references/ledger.md
 """.split()
