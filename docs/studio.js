@@ -173,6 +173,9 @@
     $("#copy-label").textContent = installed ? t("复制指令","Copy request") : own ? t("复制安装与检查指令","Copy setup & task") : t("复制安装并试用指令","Copy setup & try");
     $("#copy-status").textContent = "";
     all("a[href^='try.html']").forEach(el=>el.href=english?"try.html?lang=en":"try.html");
+    all("a[data-case]").forEach(el => {
+      el.search = english ? "?lang=en" : "";
+    });
   }
   function updateTaskLink() {
     if (!/^https?:$/.test(location.protocol)) return;
@@ -215,9 +218,11 @@
   const alts = all("[data-alt-en]").map(el => [el, el.alt]);
   selectSkill(currentSkill);
   $("#language").addEventListener("click", () => {
-    const skills = $("#skills");
-    const before = skills.getBoundingClientRect();
-    const keepPlace = before.top < innerHeight * .55 && before.bottom > $(".mast").offsetHeight;
+    const section = [$("#skills"), $("#shorts")].find(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.top < innerHeight * .55 && rect.bottom > $(".mast").offsetHeight;
+    });
+    const before = section?.getBoundingClientRect().top;
     english = !english;
     $("#setup-status").textContent = "";
     document.documentElement.lang = english ? "en" : "zh-Hans";
@@ -233,9 +238,9 @@
     showVariant(variant);
     selectSkill(currentSkill);
     setSplit();
-    // Translated paragraphs above the skill section can wrap onto extra lines.
-    if (keepPlace) {
-      window.scrollBy({top:skills.getBoundingClientRect().top - before.top,behavior:"instant"});
+    // Translated paragraphs above the visible section can wrap onto extra lines.
+    if (section) {
+      window.scrollBy({top:section.getBoundingClientRect().top - before,behavior:"instant"});
     }
     updateNav();
   });

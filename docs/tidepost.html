@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#131615">
+  <meta name="description" content="先看 7 秒短片，再对照三次修改。雾气、机械臂和邮筒上的灯，分别改变了这个故事的读法。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="深海邮局 · 从一句话到成片">
+  <meta property="og:description" content="先看 7 秒短片，再对照三次修改。雾气、机械臂和邮筒上的灯，分别改变了这个故事的读法。">
+  <meta property="og:url" content="https://ch1209498273.github.io/ai-blender-studio/tidepost.html">
+  <meta property="og:image" content="https://ch1209498273.github.io/ai-blender-studio/media/tidepost.webp">
+  <meta property="og:locale" content="zh_CN">
+  <title>深海邮局 · 从一句话到成片 · AI Blender Studio</title>
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="stylesheet" href="style.css?v=021a">
+  <link rel="stylesheet" href="shorts.css">
+  <script src="install.js?v=021a" defer></script>
+  <script src="shorts.js" defer></script>
+</head>
+<body class="short-film tidepost">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4.15a1.4 1.4 0 0 1 2.1-1.21L21 10.8a1.4 1.4 0 0 1 0 2.4L7.1 21.06A1.4 1.4 0 0 1 5 19.85Z"/></symbol>
+    <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="copy-symbol" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V3H4v13h1"/></symbol>
+  </svg>
+  <a href="#screening" class="skip" data-en="Skip to the film">跳到影片</a>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" data-route href="index.html"><img src="mark.svg" width="37" height="37" alt="">AI Blender Studio</a>
+      <nav aria-label="主导航" data-label-en="Main navigation">
+        <a data-route href="index.html#shorts" data-en="All shorts">短片放映</a>
+        <a data-route href="tidepost.html" aria-current="page" data-en="Tidepost">深海邮局</a>
+        <a data-route href="lily.html" data-en="Lily Light">睡莲灯</a>
+        <a data-route href="index.html#skills" data-en="Get Skills">使用 Skills</a>
+      </nav>
+      <div class="mast-end"><a class="version" href="https://github.com/ch1209498273/ai-blender-studio" target="_blank" rel="noopener">GitHub ↗</a>
+        <button id="language" type="button" aria-label="Switch to English" title="Switch to English"><span lang="zh">中</span><b>/</b><span lang="en">EN</span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="wrap short-intro" id="screening" aria-labelledby="short-title">
+      <div class="brief">
+        <div class="eyebrow"><i></i>SHORT 01　/　TIDEPOST · STATION 07</div>
+        <h1 id="short-title" data-en="Tidepost">深海邮局</h1>
+        <div class="brief-tag" data-en="The starting brief">一句话创意</div>
+        <blockquote id="brief" tabindex="0" data-en="Make a tiny submarine that delivers mail under the sea. Give me an editable scene and a short animation.">我想做一艘在海底送信的小潜艇，给我能改的工程和一小段动画。</blockquote>
+        <div class="brief-actions">
+          <a class="text-link" href="#review"><span data-en="See the AI review">看 AI 自审和修改</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <button id="copy-brief" type="button" hidden><svg aria-hidden="true"><use href="#copy-symbol"/></svg><span data-en="Copy brief">复制创意</span></button>
+        </div>
+        <p id="brief-status" role="status"></p>
+      </div>
+      <div class="viewer">
+        <div class="short-player">
+          <video controls playsinline preload="none" width="640" height="360" poster="media/tidepost.webp" src="media/tidepost.mp4" aria-label="深海邮局，后期拟音" data-label-en="Tidepost, Original foley"><a href="media/tidepost.mp4">深海邮局 MP4</a></video>
+          <button hidden class="short-start" type="button" aria-label="播放《深海邮局》" data-label-en="Play Tidepost"><span><svg aria-hidden="true"><use href="#play"/></svg> <span data-en="Play">播放</span> <time datetime="PT7S">00:07</time></span></button>
+          <a class="short-retry" href="media/tidepost.mp4" hidden data-en="Open the MP4 directly ↗">单独打开 MP4 ↗</a>
+        </div>
+        <div class="frame-tools" hidden>
+          <span id="frame-readout" role="status"></span>
+          <button type="button" id="resume" data-en="Resume">继续播放</button>
+          <button type="button" id="restart" data-en="Replay">从头看</button>
+          <a id="back-proof" href="#review" data-en="Back to review ↓">回到对照 ↓</a>
+        </div>
+        <div class="cue-points" role="group" aria-label="定位到成片帧并暂停" data-label-en="Pause on a frame of the short" hidden>
+          <button type="button" data-locate="37" aria-pressed="false"><b>F037</b><span data-en="Approach">靠近</span></button>
+          <button type="button" data-locate="79" aria-pressed="false"><b>F079</b><span data-en="Turn">翻转信封</span></button>
+          <button type="button" data-locate="115" aria-pressed="false"><b>F115</b><span data-en="Release">放信</span></button>
+          <button type="button" data-locate="136" aria-pressed="false"><b>F136</b><span data-en="Signal">亮灯</span></button>
+        </div>
+        <div class="viewer-meta"><span>640 × 360　/　24 FPS　/　168 <span data-en="frames">帧</span>　/　<span data-en="Original foley">后期拟音</span></span>
+          <a href="media/tidepost.mp4" data-en="Open MP4 ↗">单独播放 ↗</a>
+        </div>
+      </div>
+      <div class="short-direction"><h2 data-en="Shot design">AI 怎么拍</h2><p data-en="The AI built the submarine and mailbox in Blender and put a fish at the helm. It animated the lamp separately from the claw so that a flash could confirm delivery.">AI 在 Blender 里搭出潜艇和红邮筒，让小鱼当邮差。观众怎么知道信送到了？AI 给邮筒加了一盏灯，把亮灯时机和夹爪的动作分开控制。</p></div>
+    </section>
+    <section class="paper" id="review" aria-labelledby="review-title">
+      <div class="wrap">
+        <div class="index">BLENDER　 /　 RENDER REVIEW</div>
+        <div class="review-opening">
+          <h2 class="title" id="review-title" data-en="What did the AI catch?">AI 看出了什么？</h2>
+          <p data-en="The wide shot tells the story. A camera at the slot reveals where the claw touches the envelope. Back in the wide shot, the AI checks the timing of the light.">主镜头交代送信的过程。AI 又把相机移到投口前，看清夹爪和信封怎么接触，再回到主镜头检查亮灯的时间。</p>
+        </div>
+        <article class="proof" id="mist">
+          <div class="proof-head">
+            <div class="proof-name">
+              <span class="proof-no">01</span>
+              <div><h3 data-en="Where did the envelope go?">信封去哪儿了？</h3><p><b>F055</b>　/　<span data-en="Main camera · reframed">主镜头 · 调整构图</span></p></div>
+            </div>
+            <div class="proof-actions">
+              <button class="highlight" type="button" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#target"/></svg><span data-en="Mark detail">标出细节</span></button>
+              <a href="#screening" data-locate="55" hidden><span data-en="See film frame">看成片这一帧</span> <svg aria-hidden="true"><use href="#up"/></svg></a>
+            </div>
+          </div>
+          <div class="proof-pair">
+            <figure>
+              <div class="proof-image">
+                <img width="640" height="360" loading="lazy" src="media/tidepost-055-a.webp" alt="修改前，潜艇与红邮筒之间的信封" data-alt-en="Before · The letter between the submarine and the mailbox">
+                <i aria-hidden="true" style="left:68%;top:51%;width:18%;height:23%"></i>
+              </div>
+              <figcaption><b data-en="Before · AI review">修改前 · AI 自审</b><span data-en="The haze washed out the brass. The right edge of the envelope merged with the mailbox.">水雾泛白，信封右沿和邮筒叠在一起。远看很难认出潜艇正送什么。</span></figcaption>
+            </figure>
+            <figure>
+              <div class="proof-image">
+                <img width="640" height="360" loading="lazy" src="media/tidepost-055-b.webp" alt="修改后，潜艇与红邮筒之间的信封" data-alt-en="After · The letter between the submarine and the mailbox">
+                <i aria-hidden="true" style="left:59%;top:50%;width:16%;height:21%"></i>
+              </div>
+              <figcaption><b data-en="After · Recheck">修改后 · 复验</b><span data-en="The AI thinned the haze and corrected the camera rotation. Dark water now separates the wax seal from the slot.">减轻雾气，修正相机旋转，把信封放在深色水面前。红蜡封和投口都看清了。</span></figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="proof" id="arm">
+          <div class="proof-head">
+            <div class="proof-name">
+              <span class="proof-no">02</span>
+              <div><h3 data-en="The rod that went too far">多出来的一截金属杆</h3><p><b>F093</b>　/　<span data-en="Slot check · auxiliary camera">投口检查机位 · 非成片视角</span></p></div>
+            </div>
+            <div class="proof-actions">
+              <button class="highlight" type="button" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#target"/></svg><span data-en="Mark detail">标出细节</span></button>
+              <a href="#screening" data-locate="93" hidden><span data-en="See film frame">看成片这一帧</span> <svg aria-hidden="true"><use href="#up"/></svg></a>
+            </div>
+          </div>
+          <div class="proof-pair">
+            <figure>
+              <div class="proof-image">
+                <img width="640" height="360" loading="lazy" src="media/tidepost-093-a.webp" alt="修改前，投口前的金属杆、夹爪和蜡封" data-alt-en="Before · The rod, claw and wax seal at the slot">
+                <i aria-hidden="true" style="left:71%;top:53%;width:18%;height:22%"></i>
+              </div>
+              <figcaption><b data-en="Before · AI review">修改前 · AI 自审</b><span data-en="Up close, the rod extended past the claw and across the face of the letter. The wide shot hid it.">换到投口前，能看到金属杆越过夹爪，斜穿到蜡封旁边。主镜头里很难发现。</span></figcaption>
+            </figure>
+            <figure>
+              <div class="proof-image">
+                <img width="640" height="360" loading="lazy" src="media/tidepost-093-b.webp" alt="修改后，投口前的金属杆、夹爪和蜡封" data-alt-en="After · The rod, claw and wax seal at the slot">
+                <i aria-hidden="true" style="left:60%;top:48%;width:15%;height:21%"></i>
+              </div>
+              <figcaption><b data-en="After · Recheck">修改后 · 复验</b><span data-en="The AI made the sleeve follow the distance between the joints. At frame 93 the rod stops at the claw and the letter is clear.">让套筒按两端关节的距离伸缩。再看第 93 帧，杆头停在夹爪处，信面露了出来。</span></figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="proof" id="signal">
+          <div class="proof-head">
+            <div class="proof-name">
+              <span class="proof-no">03</span>
+              <div><h3 data-en="Wait for the drop before lighting up">等信落下，再亮灯</h3><p><b>F115</b>　/　<span data-en="Main camera · timing">主镜头 · 动作时序</span></p></div>
+            </div>
+            <div class="proof-actions">
+              <button class="highlight" type="button" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#target"/></svg><span data-en="Mark detail">标出细节</span></button>
+              <a href="#screening" data-locate="115" hidden><span data-en="See film frame">看成片这一帧</span> <svg aria-hidden="true"><use href="#up"/></svg></a>
+            </div>
+          </div>
+          <div class="proof-pair">
+            <figure>
+              <div class="proof-image">
+                <img width="640" height="360" loading="lazy" src="media/tidepost-115-a.webp" alt="修改前，邮筒顶灯和投口" data-alt-en="Before · The signal lamp above the mailbox">
+                <i aria-hidden="true" style="left:72%;top:16%;width:11%;height:17%"></i>
+              </div>
+              <figcaption><b data-en="Before · AI review">修改前 · AI 自审</b><span data-en="The letter was still in the slot when the light came on. The signal gave away the ending.">信还在投口，顶灯已经亮了。送达的信号抢在动作前面。</span></figcaption>
+            </figure>
+            <figure>
+              <div class="proof-image">
+                <img width="640" height="360" loading="lazy" src="media/tidepost-115-b.webp" alt="修改后，邮筒顶灯和投口" data-alt-en="After · The signal lamp above the mailbox">
+                <i aria-hidden="true" style="left:72%;top:16%;width:11%;height:17%"></i>
+              </div>
+              <figcaption><b data-en="After · Recheck">修改后 · 复验</b><span data-en="The claw opens first. The lamp is still dark at frame 115, the letter is out of sight at 122 and the light is on by 136.">先松爪、再落信。第 115 帧灯还暗着，第 122 帧信尾消失，第 136 帧再看，灯已经亮了。</span></figcaption>
+            </figure>
+          </div>
+        </article>
+        <div class="proof-result">
+          <h3 data-en="Playback check">连续播放复验</h3>
+          <div><p data-en="The AI inspected frames 67–138 and replayed all 168 at normal speed. The claw is small in the film. The slot close-up was used only for inspection.">AI 连看第 67–138 帧，核对翻转、松爪、落信和亮灯的顺序，再按正常速度看完 168 帧。主镜头里的夹爪仍然很小，投口特写只用来检查。</p><p data-en="Made while developing the tools. Water, bubbles and mechanical sounds were created separately in post.">这部试片伴随工具开发完成。水声、气泡和机械声为后期单独制作的拟音。</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap short-next">
+      <div>
+        <div class="index">AI BLENDER STUDIO　/　SKILLS</div>
+        <h2 class="title" data-en="What would you film?">下一条，你想拍什么？</h2>
+        <p data-en="Use an AI agent that can run Blender locally and inspect renders. Copy the install request, then describe a scene in your own words.">在能运行本机 Blender、能看图的 AI 里安装技能，再用自己的话说出想法。也可以从上面那句创意开始改。</p>
+        <a class="button" data-route href="index.html#skills"><span data-en="Get the install request">获取安装指令</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <a class="next-film" data-route href="lily.html">
+        <img loading="lazy" src="media/lily.webp" width="640" height="360" alt="">
+        <div><span data-en="The other short">另一部短片</span><strong data-en="Lily Light">睡莲灯</strong></div><svg aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    </section>
+  </main>
+  <footer class="wrap short-footer">
+    <p data-en="Original Blender renders from a staged first-use trial. Film and images shown with rights reserved. Scene files and assets stay local.">本案例模拟新用户试用，所有画面均为 Blender 实渲。影片与剧照仅作展示，工程和原始资产保留在本地。</p>
+    <a href="https://github.com/ch1209498273/ai-blender-studio/blob/main/NOTICE.md" data-en="Media rights ↗">使用范围 ↗</a>
+  </footer>
+</body>
+</html>

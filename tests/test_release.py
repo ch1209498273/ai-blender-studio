@@ -25,6 +25,8 @@ class Site(HTMLParser):
         self.ids = []
         self.chapters = []
         self.skills = []
+        self.cues = []
+        self.proofs = []
 
     def handle_starttag(self, tag, attrs):
         fields = dict(attrs)
@@ -34,6 +36,8 @@ class Site(HTMLParser):
             self.chapters.append(int(fields["data-time"]))
         if "data-skill" in fields:
             self.skills.append(fields["data-skill"])
+        if "data-locate" in fields:
+            (self.cues if tag == "button" else self.proofs).append(int(fields["data-locate"]))
         for key in ("src", "poster", "href", "data-later", "data-src"):
             if key in fields:
                 self.links.append((tag, fields[key]))
@@ -68,6 +72,44 @@ class ReleaseTests(unittest.TestCase):
                 self.assertEqual(text.count("# AI Blender Studio · v"), 1)
                 headings = re.findall(r"^## (.+)$", text, re.MULTILINE)
                 self.assertEqual(len(headings), len(set(headings)))
+
+    def test_short_films_and_their_comparisons(self):
+        readmes = [(ROOT / name).read_text(encoding="utf-8") for name in ("README.md", "README.en.md")]
+        for film, length in (("tidepost", 168), ("lily", 72)):
+            with self.subTest(film=film):
+                page = Site()
+                source = (DOCS / f"{film}.html").read_text(encoding="utf-8")
+                page.feed(source)
+                self.assertIn(("a", f"{film}.html"), self.page.links)
+                self.assertEqual(len(page.ids), len(set(page.ids)))
+                self.assertEqual(page.proofs, list(guard.SHORTS[film]))
+                self.assertEqual(len(set(page.cues)), 4)
+                self.assertTrue(all(1 <= frame <= length for frame in page.cues + page.proofs))
+                for ext in ("mp4", "webp"):
+                    asset = ("video", f"media/{film}.{ext}")
+                    self.assertIn(asset, self.page.links)
+                    self.assertIn(asset, page.links)
+                expected = [f"media/{film}-{f:03d}-{side}.webp"
+                            for f in page.proofs for side in ("a", "b")]
+                self.assertEqual([url for tag, url in page.links
+                                  if tag == "img" and url.startswith(f"media/{film}-")], expected)
+                for tag, link in page.links:
+                    url = urlsplit(link)
+                    if url.scheme:
+                        self.assertEqual((tag, url.scheme), ("a", "https"))
+                    else:
+                        self.assertFalse(url.netloc)
+                        if url.path:
+                            self.assertIn(f"docs/{url.path}", guard.EXPECTED)
+                        if url.fragment:
+                            ids = self.page.ids if url.path == "index.html" else page.ids
+                            self.assertIn(url.fragment, ids)
+                for text in readmes:
+                    for asset in [*expected, f"media/{film}.webp", f"media/{film}.mp4"]:
+                        self.assertIn(f"](docs/{asset})", text)
+                    links = re.findall(rf"/{film}\.html(?:\?lang=en)?#([\w-]+)\)", text)
+                    self.assertEqual(len(set(links)), 3)
+                    self.assertTrue(set(links).issubset(page.ids))
 
     def test_document_links(self):
         for name in sorted(guard.EXPECTED):
@@ -312,7 +354,8 @@ class ReleaseTests(unittest.TestCase):
         )
         self.assertEqual(
             {n for n in guard.EXPECTED if n.endswith(".mp4")},
-            {"docs/media/wuchang-1871.mp4", "docs/media/lantern-turn.mp4"},
+            {"docs/media/wuchang-1871.mp4", "docs/media/lantern-turn.mp4",
+             "docs/media/tidepost.mp4", "docs/media/lily.mp4"},
         )
         self.assertRegex("D:" + "/" + "Users" + "/sample/note", guard.PRIVATE)
         self.assertRegex("ghp_" + "X" * 32, guard.PRIVATE)

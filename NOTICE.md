@@ -9,10 +9,18 @@ AI Blender Studio v0.2.1 combines open source tools with a separately licensed f
 |独立示例生成的铜球与雨巷场景数据及 `docs/media/` 下的 `copies.webp`、`shared.webp`、`lantern-day.webp`、`lantern-dusk.webp`、`lantern-looks.webp`（日景与黄昏选择图）、`lantern-turn.mp4`（两个三秒实渲转角并排编码，无声） / Independent sphere and alley data, stills and a silent comparison clip|[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)。生成器代码仍按 GPL 分发。|
 |`docs/media/wuchang-1871.mp4` 及其低带宽副本 `wuchang-360.webm`、street、gate、tower、steps、hall、north、river、study 八张 WebP 与 `chapters.webp` 章节缩略图 / Case film, eight case renders and the chapter thumbnail sheet|仅作作品展示，保留权利。代码和文档许可不授予这些作品的独立转载、二次制作或商业使用权。Film and case renders are excluded from the open licenses. All rights reserved, subject to applicable law and platform terms.|
 |`docs/media/thomson.webp` / Historic photograph|John Thomson, *The Wu-Chang Tower*, Beinecke Rare Book & Manuscript Library, Yale University. [Wikimedia Commons 文件页及许可说明](https://commons.wikimedia.org/wiki/File:THE_WU-CHANG_TOWER.jpg)标注公有领域。展示副本缩放并转码为 WebP。图录出处见 [第三卷](https://en.wikisource.org/wiki/Illustrations_of_China_and_Its_People/Volume_3#THE_WU-CHANG_TOWER.)。|
+|《深海邮局》《睡莲灯》的网页影片、两张海报和十二张对照图 / Tidepost and Lily Light, both films, both posters and twelve comparison stills|仅作作品展示，保留权利。包括 `docs/media/` 下以 `tidepost` 或 `lily` 开头的 MP4 和 WebP 文件。All rights reserved, subject to applicable law and platform terms. Excluded from the code, documentation and demo licenses.|
 
-公开仓库中的文件可以被浏览和复刻，详见 [GitHub 服务条款 D 节](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#d-user-generated-content)。复制代码和技能时可以只取工具目录、依赖声明与许可。需要展示影视作品时请另行取得相应授权。完整黄鹤楼工程、原始素材、母版和配音工程均不在本仓库。
+公开仓库中的文件可以被浏览和复刻，详见 [GitHub 服务条款 D 节](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#d-user-generated-content)。复制代码和技能时可以只取工具目录、依赖声明与许可。需要展示影视作品时请另行取得相应授权。三部作品的完整 Blender 工程、专用创作脚本、原始素材及独立音轨均未公开。
 
-## 影片来源记录 / Film credits
+## 两部原创短片 / Original shorts
+
+两部短片均由 AI 按试用创意编写独立场景脚本，经 Blender 实渲、审看和修改后输出。网页对照图取自对应版本的同帧渲染，文件名中的 `a` 是修改前，`b` 是修改后。相机调整和检查机位另作标注。两部作品均未使用外部模型、图像或录音。
+
+- [深海邮局 · Tidepost](https://ch1209498273.github.io/ai-blender-studio/tidepost.html) · 7 秒，168 帧。海报为第 37 帧的单独高清渲染。水声、气泡及机械拟音单独合成后混入影片。Original synthesized foley was added in post.
+- [睡莲灯 · Lily Light](https://ch1209498273.github.io/ai-blender-studio/lily.html) · 3 秒，72 帧，海报取自主镜头第 64 帧。无声。Silent film.
+
+## 《1871：黄鹤楼下》来源记录 / Tower film credits
 
 影片为历史题材三维创作。场景使用的第三方原始模型、纹理、现代拟音与环境录音均未随代码单独分发。以下按制作记录列出采用的 CC0 核心资产、材质及声音。独立来源页面的许可各自适用。展示影片无旁白。
 

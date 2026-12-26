@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#131615">
+  <meta name="description" content="从一句创意到 3 秒动画。对照四版睡莲和纸灯的实渲，看 AI 怎样调灯色、倒影和检查机位。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="睡莲灯 · 从一句话到成片">
+  <meta property="og:description" content="从一句创意到 3 秒动画。对照四版睡莲和纸灯的实渲，看 AI 怎样调灯色、倒影和检查机位。">
+  <meta property="og:url" content="https://ch1209498273.github.io/ai-blender-studio/lily.html">
+  <meta property="og:image" content="https://ch1209498273.github.io/ai-blender-studio/media/lily.webp">
+  <meta property="og:locale" content="zh_CN">
+  <title>睡莲灯 · 从一句话到成片 · AI Blender Studio</title>
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="stylesheet" href="style.css?v=021a">
+  <link rel="stylesheet" href="shorts.css">
+  <script src="install.js?v=021a" defer></script>
+  <script src="shorts.js" defer></script>
+</head>
+<body class="short-film lily">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4.15a1.4 1.4 0 0 1 2.1-1.21L21 10.8a1.4 1.4 0 0 1 0 2.4L7.1 21.06A1.4 1.4 0 0 1 5 19.85Z"/></symbol>
+    <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+    <symbol id="copy-symbol" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 5V3H4v13h1"/></symbol>
+  </svg>
+  <a href="#screening" class="skip" data-en="Skip to the film">跳到影片</a>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" data-route href="index.html"><img src="mark.svg" width="37" height="37" alt="">AI Blender Studio</a>
+      <nav aria-label="主导航" data-label-en="Main navigation">
+        <a data-route href="index.html#shorts" data-en="All shorts">短片放映</a>
+        <a data-route href="tidepost.html" data-en="Tidepost">深海邮局</a>
+        <a data-route href="lily.html" aria-current="page" data-en="Lily Light">睡莲灯</a>
+        <a data-route href="index.html#skills" data-en="Get Skills">使用 Skills</a>
+      </nav>
+      <div class="mast-end"><a class="version" href="https://github.com/ch1209498273/ai-blender-studio" target="_blank" rel="noopener">GitHub ↗</a>
+        <button id="language" type="button" aria-label="Switch to English" title="Switch to English"><span lang="zh">中</span><b>/</b><span lang="en">EN</span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="wrap short-intro" id="screening" aria-labelledby="short-title">
+      <div class="brief">
+        <div class="eyebrow"><i></i>SHORT 02　/　LILY LIGHT</div>
+        <h1 id="short-title" data-en="Lily Light">睡莲灯</h1>
+        <div class="brief-tag" data-en="The starting brief">一句话创意</div>
+        <blockquote id="brief" tabindex="0" data-en="Let a small orange paper lantern rise from a white water lily and light the lake at night. Give it a fairy-tale feel. I’d like an editable scene and a short animation.">我想看一盏暖橘色的小纸灯从白色睡莲里慢慢升起来，能照亮夜里的湖面，带点童话感。给我能接着改的工程和一小段能播放的动画。</blockquote>
+        <div class="brief-actions">
+          <a class="text-link" href="#review"><span data-en="See the AI review">看 AI 自审和修改</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <button id="copy-brief" type="button" hidden><svg aria-hidden="true"><use href="#copy-symbol"/></svg><span data-en="Copy brief">复制创意</span></button>
+        </div>
+        <p id="brief-status" role="status"></p>
+      </div>
+      <div class="viewer">
+        <div class="short-player">
+          <video controls playsinline preload="none" width="640" height="360" poster="media/lily.webp" src="media/lily.mp4" aria-label="睡莲灯，无声" data-label-en="Lily Light, Silent"><a href="media/lily.mp4">睡莲灯 MP4</a></video>
+          <button hidden class="short-start" type="button" aria-label="播放《睡莲灯》" data-label-en="Play Lily Light"><span><svg aria-hidden="true"><use href="#play"/></svg> <span data-en="Play">播放</span> <time datetime="PT3S">00:03</time></span></button>
+          <a class="short-retry" href="media/lily.mp4" hidden data-en="Open the MP4 directly ↗">单独打开 MP4 ↗</a>
+        </div>
+        <div class="frame-tools" hidden>
+          <span id="frame-readout" role="status"></span>
+          <button type="button" id="resume" data-en="Resume">继续播放</button>
+          <button type="button" id="restart" data-en="Replay">从头看</button>
+          <a id="back-proof" href="#review" data-en="Back to review ↓">回到对照 ↓</a>
+        </div>
+        <div class="cue-points" role="group" aria-label="定位到成片帧并暂停" data-label-en="Pause on a frame of the short" hidden>
+          <button type="button" data-locate="1" aria-pressed="false"><b>F001</b><span data-en="Nestled">花心</span></button>
+          <button type="button" data-locate="17" aria-pressed="false"><b>F017</b><span data-en="Lift">起灯</span></button>
+          <button type="button" data-locate="34" aria-pressed="false"><b>F034</b><span data-en="Clear">离开花瓣</span></button>
+          <button type="button" data-locate="64" aria-pressed="false"><b>F064</b><span data-en="Hover">悬停</span></button>
+        </div>
+        <div class="viewer-meta"><span>640 × 360　/　24 FPS　/　72 <span data-en="frames">帧</span>　/　<span data-en="Silent">无声</span></span>
+          <a href="media/lily.mp4" data-en="Open MP4 ↗">单独播放 ↗</a>
+        </div>
+      </div>
+      <div class="short-direction"><h2 data-en="Shot design">AI 怎么拍</h2><p data-en="The AI layered petals in Blender and linked the paper, handle and tassel. A camera near the water catches the reflection spreading as the tassel lifts free.">AI 在 Blender 里一层层排出花瓣，把纸灯、提梁和灯穗连在一起。镜头停在水面附近，灯穗离开花心时，金色倒影随着波纹铺开。</p></div>
+    </section>
+    <section class="paper" id="review" aria-labelledby="review-title">
+      <div class="wrap">
+        <div class="index">BLENDER　 /　 RENDER REVIEW</div>
+        <div class="review-opening">
+          <h2 class="title" id="review-title" data-en="What did the AI catch?">AI 看出了什么？</h2>
+          <p data-en="All four passes kept the same lift. The AI compared the paper and the water at matching frames, then checked the clearance from the side.">四版都保留了灯从花心升起的动作。AI 在相同帧号对照灯纸和水面，最后绕到侧面，核实灯穗与花瓣的距离。</p>
+        </div>
+        <article class="proof" id="paper">
+          <div class="proof-head">
+            <div class="proof-name">
+              <span class="proof-no">01</span>
+              <div><h3 data-en="Bring the stars out of the glare">把星纹从白光里找回来</h3><p><b>F001</b>　/　<span data-en="Main camera · passes 1 and 4">主镜头 · 第 1 版和第 4 版</span></p></div>
+            </div>
+            <div class="proof-actions">
+              <button class="highlight" type="button" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#target"/></svg><span data-en="Mark detail">标出细节</span></button>
+              <a href="#screening" data-locate="1" hidden><span data-en="See film frame">看成片这一帧</span> <svg aria-hidden="true"><use href="#up"/></svg></a>
+            </div>
+          </div>
+          <div class="proof-pair">
+            <figure>
+              <div class="proof-image">
+                <img width="640" height="360" loading="lazy" src="media/lily-001-a.webp" alt="修改前，花心的纸灯与月光下的叶片" data-alt-en="Before · Paper lantern and moonlit lily pads">
+                <i aria-hidden="true" style="left:50%;top:53%;width:19%;height:29%"></i>
+              </div>
+              <figcaption><b data-en="Before · AI review">修改前 · AI 自审</b><span data-en="The paper was so bright that the stars nearly disappeared. Cool reflections on the right drew the eye away from the flower.">灯纸亮得发白，星纹几乎融进灯罩。右边几片睡莲叶泛着大片冷光，比花心还抢眼。</span></figcaption>
+            </figure>
+            <figure>
+              <div class="proof-image">
+                <img width="640" height="360" loading="lazy" src="media/lily-001-b.webp" alt="修改后，花心的纸灯与月光下的叶片" data-alt-en="After · Paper lantern and moonlit lily pads">
+                <i aria-hidden="true" style="left:50%;top:53%;width:19%;height:29%"></i>
+              </div>
+              <figcaption><b data-en="After · Recheck">修改后 · 复验</b><span data-en="The AI reduced diffuse light on the paper, softened the moonlight and roughened the leaves. The white stars stand out on warm orange paper.">降低灯纸的漫反射和月光强度，让叶面更粗糙。再看花心，白色星纹从暖橘色的灯纸上显出来了。</span></figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="proof" id="water">
+          <div class="proof-head">
+            <div class="proof-name">
+              <span class="proof-no">02</span>
+              <div><h3 data-en="Let the reflection follow the ripples">让倒影跟着水波走</h3><p><b>F034</b>　/　<span data-en="Main camera · passes 2 and 4">主镜头 · 第 2 版和第 4 版</span></p></div>
+            </div>
+            <div class="proof-actions">
+              <button class="highlight" type="button" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#target"/></svg><span data-en="Mark detail">标出细节</span></button>
+              <a href="#screening" data-locate="34" hidden><span data-en="See film frame">看成片这一帧</span> <svg aria-hidden="true"><use href="#up"/></svg></a>
+            </div>
+          </div>
+          <div class="proof-pair">
+            <figure>
+              <div class="proof-image">
+                <img width="640" height="360" loading="lazy" src="media/lily-034-a.webp" alt="修改前，睡莲下方的金色倒影" data-alt-en="Before · Gold reflection beneath the petals">
+                <i aria-hidden="true" style="left:51%;top:89%;width:30%;height:19%"></i>
+              </div>
+              <figcaption><b data-en="Before · AI review">修改前 · AI 自审</b><span data-en="The lantern was airborne, but only a few gold streaks appeared below. The ends of the lake showed in both upper corners.">灯已经升起来，水面只剩几道窄窄的金线。画面上方两角还露出了湖面的边界。</span></figcaption>
+            </figure>
+            <figure>
+              <div class="proof-image">
+                <img width="640" height="360" loading="lazy" src="media/lily-034-b.webp" alt="修改后，睡莲下方的金色倒影" data-alt-en="After · Gold reflection beneath the petals">
+                <i aria-hidden="true" style="left:51%;top:89%;width:30%;height:19%"></i>
+              </div>
+              <figcaption><b data-en="After · Recheck">修改后 · 复验</b><span data-en="The AI extended the lake, gave the glow the same texture as the ripples and animated the intensity. Warm light now spreads beneath the flower.">拓宽湖面，让暖光和水波共用纹理，随灯的位置改变亮度。花瓣下方现在有了连成一片的暖色。</span></figcaption>
+            </figure>
+          </div>
+        </article>
+        <article class="proof" id="handle">
+          <div class="proof-head">
+            <div class="proof-name">
+              <span class="proof-no">03</span>
+              <div><h3 data-en="The handle fell outside the frame">换个角度，提梁出画了</h3><p><b>F064</b>　/　<span data-en="Side check · passes 3 and 4">侧面检查机位 · 第 3 版和第 4 版</span></p></div>
+            </div>
+            <div class="proof-actions">
+              <button class="highlight" type="button" aria-pressed="false" hidden><svg aria-hidden="true"><use href="#target"/></svg><span data-en="Mark detail">标出细节</span></button>
+              <a href="#screening" data-locate="64" hidden><span data-en="See film frame">看成片这一帧</span> <svg aria-hidden="true"><use href="#up"/></svg></a>
+            </div>
+          </div>
+          <div class="proof-pair">
+            <figure>
+              <div class="proof-image">
+                <img width="640" height="360" loading="lazy" src="media/lily-064-a.webp" alt="修改前，侧面观察灯的提梁与上方留白" data-alt-en="Before · Side view of the handle and headroom">
+                <i aria-hidden="true" style="left:52%;top:7%;width:17%;height:13%"></i>
+              </div>
+              <figcaption><b data-en="Before · AI review">修改前 · AI 自审</b><span data-en="The main view kept the lantern in frame. At the top of the lift the side camera cropped off the handle.">主镜头里纸灯始终完整。换到侧面检查灯穗时，发现纸灯升到高处，提梁被画面上缘切掉了。</span></figcaption>
+            </figure>
+            <figure>
+              <div class="proof-image">
+                <img width="640" height="360" loading="lazy" src="media/lily-064-b.webp" alt="修改后，侧面观察灯的提梁与上方留白" data-alt-en="After · Side view of the handle and headroom">
+                <i aria-hidden="true" style="left:51%;top:13%;width:14%;height:16%"></i>
+              </div>
+              <figcaption><b data-en="After · Recheck">修改后 · 复验</b><span data-en="The AI moved the side camera back and adjusted its tilt and lens. Frames 1, 17, 34 and 64 now show the whole lantern and the tassel clearing the petals.">拉远侧机位，调整俯角和焦距，再查第 1、17、34、64 帧。提梁完整，灯穗经过花瓣时也看得清了。</span></figcaption>
+            </figure>
+          </div>
+        </article>
+        <div class="proof-result">
+          <h3 data-en="Playback check">连续播放复验</h3>
+          <div><p data-en="The AI inspected frames 27–42 as the tassel cleared the flower, then replayed all 72 frames. The side view was for inspection. The reflection uses extra light placed for the main camera.">AI 连看第 27–42 帧，检查灯穗离开花心的瞬间，再复看完整的 72 帧。成片沿用主镜头，侧机位只用来检查。前景倒影为这个角度做了艺术补光。</p><p data-en="This trial began in an empty folder with the public v0.2.0 bundle. Four editable scene versions were kept.">这次试用从空文件夹和公开的 v0.2.0 安装包开始，保留了四版可编辑工程。</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap short-next">
+      <div>
+        <div class="index">AI BLENDER STUDIO　/　SKILLS</div>
+        <h2 class="title" data-en="What would you film?">下一条，你想拍什么？</h2>
+        <p data-en="Use an AI agent that can run Blender locally and inspect renders. Copy the install request, then describe a scene in your own words.">在能运行本机 Blender、能看图的 AI 里安装技能，再用自己的话说出想法。也可以从上面那句创意开始改。</p>
+        <a class="button" data-route href="index.html#skills"><span data-en="Get the install request">获取安装指令</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <a class="next-film" data-route href="tidepost.html">
+        <img loading="lazy" src="media/tidepost.webp" width="640" height="360" alt="">
+        <div><span data-en="The other short">另一部短片</span><strong data-en="Tidepost">深海邮局</strong></div><svg aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    </section>
+  </main>
+  <footer class="wrap short-footer">
+    <p data-en="Original Blender renders from a staged first-use trial. Film and images shown with rights reserved. Scene files and assets stay local.">本案例模拟新用户试用，所有画面均为 Blender 实渲。影片与剧照仅作展示，工程和原始资产保留在本地。</p>
+    <a href="https://github.com/ch1209498273/ai-blender-studio/blob/main/NOTICE.md" data-en="Media rights ↗">使用范围 ↗</a>
+  </footer>
+</body>
+</html>

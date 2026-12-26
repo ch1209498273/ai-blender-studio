@@ -2,7 +2,7 @@
 
 **把链接发给 AI，再说你想拍什么。** 你定创意。AI 在 Blender 里建模、布光、做动画，打开实渲检查，修改后用同一镜头复验。工程和每版脚本都留在你手里。
 
-[看《1871：黄鹤楼下》](https://ch1209498273.github.io/ai-blender-studio/)　·　[在线试审镜头](https://ch1209498273.github.io/ai-blender-studio/try.html)　·　[技能包](https://github.com/ch1209498273/ai-blender-studio/releases/download/v0.2.1/ai-blender-studio-skills.zip)　·　[English](README.en.md)
+[看两部短片与 AI 自审](https://ch1209498273.github.io/ai-blender-studio/#shorts)　·　[看《1871：黄鹤楼下》](https://ch1209498273.github.io/ai-blender-studio/)　·　[在线试审镜头](https://ch1209498273.github.io/ai-blender-studio/try.html)　·　[技能包](https://github.com/ch1209498273/ai-blender-studio/releases/download/v0.2.1/ai-blender-studio-skills.zip)　·　[English](README.en.md)
 
 ## 第一句，安装
 
@@ -17,7 +17,7 @@
 ## 第二句，说你想拍什么
 
 ```text
-我想做一艘在海底送信的小潜艇。把能改的工程和一小段动画给我。
+我想做一艘在海底送信的小潜艇，给我能改的工程和一小段动画。
 ```
 
 题材随你换。只要静帧，也可以说「我想看到月面温室刚刚开花的样子」。有了画面，接着说「让信投进去以后再亮灯」就可以继续。
@@ -29,6 +29,85 @@
 需要本机执行能力、Blender 4.5 LTS 和 Python 3.11+（可用 Blender 自带的 Python）。画面自审需要能看图的 AI。工具本身不含大模型。只用网页可以[试审自己的镜头](https://ch1209498273.github.io/ai-blender-studio/try.html)，文件在浏览器内处理。不会自动上传创作。
 
 **已有项目**　[检查我的 .blend](https://ch1209498273.github.io/ai-blender-studio/?task=scene#use)　·　[审看我的镜头](https://ch1209498273.github.io/ai-blender-studio/?task=shot#use)　·　[整理我的史料](https://ch1209498273.github.io/ai-blender-studio/?task=history#use)
+
+## AI 怎样把一句话拍成短片？
+
+两次模拟新用户试用，各从一句创意出发。AI 编写 Blender 场景，打开实渲自审，找到问题后修改并复验。点海报直接看片，展开下方手记能看到修改前后的同一帧。
+
+|[深海邮局 · 7 秒 · 后期拟音](https://ch1209498273.github.io/ai-blender-studio/tidepost.html)|[睡莲灯 · 3 秒 · 无声](https://ch1209498273.github.io/ai-blender-studio/lily.html)|
+|---|---|
+|[![深海邮局](docs/media/tidepost.webp)](https://ch1209498273.github.io/ai-blender-studio/tidepost.html)|[![睡莲灯](docs/media/lily.webp)](https://ch1209498273.github.io/ai-blender-studio/lily.html)|
+|「我想做一艘在海底送信的小潜艇。」|「我想看一盏暖橘色的小纸灯从白色睡莲里慢慢升起来。」|
+
+<details>
+<summary>《深海邮局》的创意和三组修改对照</summary>
+
+> 我想做一艘在海底送信的小潜艇，给我能改的工程和一小段动画。
+
+AI 让一条小鱼驾驶黄铜潜艇，用机械臂把信送进红邮筒。观众怎么知道信送到了？让邮筒亮一下灯。
+
+**[信封去哪儿了？](https://ch1209498273.github.io/ai-blender-studio/tidepost.html#mist)**　F055 · 主镜头 · 调整构图
+
+|修改前 · AI 自审|修改后 · 复验|
+|---|---|
+|![修改前 · 潜艇与红邮筒之间的信封](docs/media/tidepost-055-a.webp)|![修改后 · 潜艇与红邮筒之间的信封](docs/media/tidepost-055-b.webp)|
+|水雾泛白，信封右沿和邮筒叠在一起。远看很难认出潜艇正送什么。|减轻雾气，修正相机旋转，把信封放在深色水面前。红蜡封和投口都看清了。|
+
+**[多出来的一截金属杆](https://ch1209498273.github.io/ai-blender-studio/tidepost.html#arm)**　F093 · 投口检查机位 · 非成片视角
+
+|修改前 · AI 自审|修改后 · 复验|
+|---|---|
+|![修改前 · 投口前的金属杆、夹爪和蜡封](docs/media/tidepost-093-a.webp)|![修改后 · 投口前的金属杆、夹爪和蜡封](docs/media/tidepost-093-b.webp)|
+|换到投口前，能看到金属杆越过夹爪，斜穿到蜡封旁边。主镜头里很难发现。|让套筒按两端关节的距离伸缩。再看第 93 帧，杆头停在夹爪处，信面露了出来。|
+
+**[等信落下，再亮灯](https://ch1209498273.github.io/ai-blender-studio/tidepost.html#signal)**　F115 · 主镜头 · 动作时序
+
+|修改前 · AI 自审|修改后 · 复验|
+|---|---|
+|![修改前 · 邮筒顶灯和投口](docs/media/tidepost-115-a.webp)|![修改后 · 邮筒顶灯和投口](docs/media/tidepost-115-b.webp)|
+|信还在投口，顶灯已经亮了。送达的信号抢在动作前面。|先松爪、再落信。第 115 帧灯还暗着，第 122 帧信尾消失，第 136 帧再看，灯已经亮了。|
+
+AI 连看第 67–138 帧，核对翻转、松爪、落信和亮灯的顺序，再按正常速度看完 168 帧。主镜头里的夹爪仍然很小，投口特写只用来检查。 这部试片伴随工具开发完成。水声、气泡和机械声为后期单独制作的拟音。
+
+[播放《深海邮局》并定位到关键帧](https://ch1209498273.github.io/ai-blender-studio/tidepost.html) · [MP4](docs/media/tidepost.mp4)
+
+</details>
+
+<details>
+<summary>《睡莲灯》的创意和三组修改对照</summary>
+
+> 我想看一盏暖橘色的小纸灯从白色睡莲里慢慢升起来，能照亮夜里的湖面，带点童话感。给我能接着改的工程和一小段能播放的动画。
+
+AI 把镜头放在水面附近。灯穗离开花心时，金色倒影随着波纹铺开，最后让纸灯在半空停一停。
+
+**[把星纹从白光里找回来](https://ch1209498273.github.io/ai-blender-studio/lily.html#paper)**　F001 · 主镜头 · 第 1 版和第 4 版
+
+|修改前 · AI 自审|修改后 · 复验|
+|---|---|
+|![修改前 · 花心的纸灯与月光下的叶片](docs/media/lily-001-a.webp)|![修改后 · 花心的纸灯与月光下的叶片](docs/media/lily-001-b.webp)|
+|灯纸亮得发白，星纹几乎融进灯罩。右边几片睡莲叶泛着大片冷光，比花心还抢眼。|降低灯纸的漫反射和月光强度，让叶面更粗糙。再看花心，白色星纹从暖橘色的灯纸上显出来了。|
+
+**[让倒影跟着水波走](https://ch1209498273.github.io/ai-blender-studio/lily.html#water)**　F034 · 主镜头 · 第 2 版和第 4 版
+
+|修改前 · AI 自审|修改后 · 复验|
+|---|---|
+|![修改前 · 睡莲下方的金色倒影](docs/media/lily-034-a.webp)|![修改后 · 睡莲下方的金色倒影](docs/media/lily-034-b.webp)|
+|灯已经升起来，水面只剩几道窄窄的金线。画面上方两角还露出了湖面的边界。|拓宽湖面，让暖光和水波共用纹理，随灯的位置改变亮度。花瓣下方现在有了连成一片的暖色。|
+
+**[换个角度，提梁出画了](https://ch1209498273.github.io/ai-blender-studio/lily.html#handle)**　F064 · 侧面检查机位 · 第 3 版和第 4 版
+
+|修改前 · AI 自审|修改后 · 复验|
+|---|---|
+|![修改前 · 侧面观察灯的提梁与上方留白](docs/media/lily-064-a.webp)|![修改后 · 侧面观察灯的提梁与上方留白](docs/media/lily-064-b.webp)|
+|主镜头里纸灯始终完整。换到侧面检查灯穗时，发现纸灯升到高处，提梁被画面上缘切掉了。|拉远侧机位，调整俯角和焦距，再查第 1、17、34、64 帧。提梁完整，灯穗经过花瓣时也看得清了。|
+
+AI 连看第 27–42 帧，检查灯穗离开花心的瞬间，再复看完整的 72 帧。成片沿用主镜头，侧机位只用来检查。前景倒影为这个角度做了艺术补光。 这次试用从空文件夹和公开的 v0.2.0 安装包开始，保留了四版可编辑工程。
+
+[播放《睡莲灯》并定位到关键帧](https://ch1209498273.github.io/ai-blender-studio/lily.html) · [MP4](docs/media/lily.mp4)
+
+</details>
+
+两段短片均为 640 × 360、24 fps，分镜和美术选择由 AI 补全。公开内容包括成片、精选渲染图和制作手记。工程和源素材留在本地。
 
 ## 可选的入门练习
 

@@ -15,6 +15,7 @@ EXPECTED = set(
 SKILLS.md WORKFLOW.md CASE_STUDY.md CHANGELOG.md CONTRIBUTING.md NOTICE.md
 docs/index.html docs/style.css docs/studio.js docs/mark.svg docs/.nojekyll
 docs/try.html docs/try.js docs/try.css docs/shot.js docs/install.js
+docs/tidepost.html docs/lily.html docs/shorts.js docs/shorts.css
 start.py Start-Windows.cmd
 .agents/skills/ai-blender-studio/scripts/delivery.py
 .agents/skills/ai-blender-studio/scripts/lantern.py
@@ -37,6 +38,10 @@ MEDIA = {
     name + ".webp"
     for name in "copies shared chapters lantern-day lantern-dusk lantern-looks gate hall north river steps street study thomson tower".split()
 } | {"wuchang-1871.mp4", "lantern-turn.mp4", "wuchang-360.webm"}
+SHORTS = {"tidepost": (55, 93, 115), "lily": (1, 34, 64)}
+for film, frames in SHORTS.items():
+    MEDIA.update({film + ".mp4", film + ".webp"})
+    MEDIA.update(f"{film}-{frame:03d}-{side}.webp" for frame in frames for side in ("a", "b"))
 EXPECTED.update("docs/media/" + name for name in MEDIA)
 
 PRIVATE = re.compile(

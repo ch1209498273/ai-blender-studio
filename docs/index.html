@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#131615">
-  <meta name="description" content="从1871年的武昌街巷登上同治黄鹤楼。一部由 AI Blender Studio 制作的连续三维漫游，附汤姆逊旧照对比、复原依据与三个可复用的 Codex Skills。">
+  <meta name="description" content="看《1871：黄鹤楼下》《深海邮局》和《睡莲灯》。从一句创意到 Blender 实渲，逐帧对照 AI 自审和修改结果，试用三个开源技能。">
   <meta property="og:type" content="website">
   <meta property="og:title" content="1871：黄鹤楼下 · AI Blender Studio">
   <meta property="og:description" content="从街巷登上同治黄鹤楼，3 分 15 秒一镜到底。看旧影对照，试用三个开源 Codex Skills。">
@@ -14,10 +14,12 @@
   <title>1871：黄鹤楼下 · AI Blender Studio</title>
   <link rel="icon" type="image/svg+xml" href="mark.svg">
   <link rel="stylesheet" href="style.css?v=021a">
+  <link rel="stylesheet" href="shorts.css">
   <link rel="preload" as="image" href="media/tower.webp">
   <link rel="preload" as="image" href="media/lantern-looks.webp">
   <script src="install.js?v=021a" defer></script>
-  <script src="studio.js?v=021a" defer></script>
+  <script src="studio.js?v=shorts" defer></script>
+  <script src="shorts.js" defer></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -32,7 +34,8 @@
     <div class="wrap mast-inner">
       <a class="brand" href="#film"><img src="mark.svg" width="37" height="37" alt="">AI Blender Studio</a>
       <nav aria-label="主导航" data-label-en="Main navigation">
-        <a href="#film" aria-current="location" data-en="Film">作品放映</a>
+        <a href="#film" aria-current="location" data-en="Film">主片放映</a>
+        <a href="#shorts" data-en="Shorts">AI 短片</a>
         <a href="#archive" data-en="Archive">旧影对照</a>
         <a href="#studio" data-en="Making of">制作手记</a>
         <a href="#skills" data-en="Get Skills">使用 Skills</a>
@@ -88,6 +91,43 @@
             <span class="frame-img"><span class="thumb" aria-hidden="true"></span><span class="cue"><svg><use href="#play"/></svg></span></span>
             <span class="frame-cap"><span data-en="The Yangtze">西窗望江</span><time>03:03</time></span>
           </a>
+        </div>
+      </div>
+    </section>
+    <section id="shorts" aria-labelledby="shorts-title">
+      <div class="wrap">
+        <div class="index">AI BLENDER STUDIO　 /　 SHORTS</div>
+        <div class="shorts-head">
+          <h2 class="title" id="shorts-title" data-en="From a single brief to a short film">从一句话到一部短片</h2>
+          <p data-en="Watch both films, then compare the Blender renders that led to each fix.">先看成片，再看 AI 从哪些画面发现问题、改了什么。</p>
+        </div>
+        <div class="short-grid">
+          <article>
+            <div class="short-player">
+              <video controls playsinline preload="none" width="640" height="360" poster="media/tidepost.webp" src="media/tidepost.mp4" aria-label="深海邮局，后期拟音" data-label-en="Tidepost, Original foley"><a href="media/tidepost.mp4">深海邮局 MP4</a></video>
+              <button hidden class="short-start" type="button" aria-label="播放《深海邮局》" data-label-en="Play Tidepost"><span><svg aria-hidden="true"><use href="#play"/></svg> <span data-en="Play">播放</span> <time datetime="PT7S">00:07</time></span></button>
+              <a class="short-retry" href="media/tidepost.mp4" hidden data-en="Open the MP4 directly ↗">单独打开 MP4 ↗</a>
+            </div>
+            <div class="short-title">
+              <h3><a data-case href="tidepost.html"><span data-en="Tidepost">深海邮局</span></a></h3>
+              <span class="short-meta">168 <span data-en="frames">帧</span>　/　<span data-en="Original foley">后期拟音</span></span>
+            </div>
+            <p data-en="“Make a tiny submarine that delivers mail under the sea.”">「我想做一艘在海底送信的小潜艇。」</p>
+            <a class="text-link" data-case href="tidepost.html"><span data-en="AI review · The arm and the signal">看 AI 怎样修正机械臂和亮灯时机</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </article>
+          <article>
+            <div class="short-player">
+              <video controls playsinline preload="none" width="640" height="360" poster="media/lily.webp" src="media/lily.mp4" aria-label="睡莲灯，无声" data-label-en="Lily Light, Silent"><a href="media/lily.mp4">睡莲灯 MP4</a></video>
+              <button hidden class="short-start" type="button" aria-label="播放《睡莲灯》" data-label-en="Play Lily Light"><span><svg aria-hidden="true"><use href="#play"/></svg> <span data-en="Play">播放</span> <time datetime="PT3S">00:03</time></span></button>
+              <a class="short-retry" href="media/lily.mp4" hidden data-en="Open the MP4 directly ↗">单独打开 MP4 ↗</a>
+            </div>
+            <div class="short-title">
+              <h3><a data-case href="lily.html"><span data-en="Lily Light">睡莲灯</span></a></h3>
+              <span class="short-meta">72 <span data-en="frames">帧</span>　/　<span data-en="Silent">无声</span></span>
+            </div>
+            <p data-en="“Let a small orange paper lantern rise from a white water lily.”">「我想看一盏暖橘色的小纸灯从白色睡莲里慢慢升起来。」</p>
+            <a class="text-link" data-case href="lily.html"><span data-en="AI review · The lantern and the lake">看 AI 怎样调整灯色和水面倒影</span><svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </article>
         </div>
       </div>
     </section>
@@ -171,12 +211,13 @@
           </li>
           <li>
             <div><strong data-en="Then describe your idea in your own words">装好后，直接说出你的想法</strong>
-            <p data-en="“Make a tiny mail submarine that delivers a letter to an underwater post box. Give me an editable scene and a short animation.”">「我想做一艘在海底送信的小潜艇。把能改的工程和一小段动画给我。」</p></div>
+            <p data-en="“Make a tiny submarine that delivers mail under the sea. Give me an editable scene and a short animation.”">「我想做一艘在海底送信的小潜艇，给我能改的工程和一小段动画。」</p></div>
           </li>
         </ol>
         <p id="setup-status" role="status"></p>
         <p class="sub" data-en="Your AI renders, checks and revises the shot. Open the viewing page in your project folder for the preview and editable file.">AI 会建模、渲染、看图、修改和复验。打开项目里的看片页，接着说「信投进去以后再亮灯」就行。</p>
         <div class="tool-links">
+          <a data-case href="tidepost.html" data-en="See how the submarine was made →">看这艘潜艇是怎么做的 →</a>
           <a href="try.html" data-en="Check a shot online →">在线试审镜头 →</a>
           <a href="https://github.com/ch1209498273/ai-blender-studio/releases/latest/download/ai-blender-studio-skills.zip" data-en="Skills ZIP ↓">下载技能包 ↓</a>
           <a href="https://github.com/ch1209498273/ai-blender-studio" target="_blank" rel="noopener" data-en="GitHub source ↗">GitHub 源码 ↗</a>
@@ -226,13 +267,14 @@
   <footer>
     <div class="wrap footer-top">
       <a class="brand" href="#film"><img width="33" height="33" src="mark.svg" alt="">AI Blender Studio</a>
-      <p data-en="Workflow code GPL-3.0-or-later. Film and case renders are shown with rights reserved. The complete scene and raw assets are private.">工作流代码采用 GPL-3.0-or-later。影片与案例渲染图保留权利，完整场景和原始资产未开放。</p>
+      <p data-en="Workflow code GPL-3.0-or-later. All three films and case renders are shown with rights reserved. The complete scenes and raw assets are private.">工作流代码采用 GPL-3.0-or-later。三部影片与案例渲染图保留权利，完整场景和原始资产未开放。</p>
       <a href="#film" class="text-link"><span data-en="Back to top">回到顶部</span><svg class="up"><use href="#arrow"/></svg></a>
     </div>
     <div class="wrap">
       <details class="credits">
         <summary><span data-en="Credits and media rights">素材鸣谢与使用范围</span><span class="plus" aria-hidden="true">+</span></summary>
-        <p data-en="The soundscape uses modern recordings. The film and stills are a historical interpretation. The historic plate retains its own status. Linked source assets below are credited under CC0 1.0.">片中环境声使用现代录音重构。影片与剧照是历史题材创作，汤姆逊旧照另见上方出处。以下为片中采用的 CC0 1.0 素材来源。</p>
+        <p data-en="Tidepost and Lily Light are original Blender shorts. Tidepost uses separately created foley. Lily Light is silent. Both films and their comparison images are shown with rights reserved.">《深海邮局》和《睡莲灯》为原创 Blender 短片。前者另做水下拟音，后者无声。两部作品和修改对照图仅作展示，保留权利。</p>
+        <p data-en="The historical film uses modern ambience recordings. The historic plate retains its own status. The following CC0 assets were used in the tower film.">《1871：黄鹤楼下》的环境声使用现代录音重构。汤姆逊旧照另见上方出处。以下为黄鹤楼影片采用的 CC0 1.0 素材来源。</p>
         <ul><li><a href="https://github.com/makehumancommunity/mpfb2/tree/master/src/mpfb/data" target="_blank" rel="noopener">MakeHuman Community / MPFB2, MakeHuman core data. See authors in base.obj.</a></li>
           <li><a href="https://polyhaven.com/a/rough_wood" target="_blank" rel="noopener">rough_wood · Poly Haven · Rob Tuytel</a></li>
           <li><a href="https://polyhaven.com/a/fine_grained_wood" target="_blank" rel="noopener">fine_grained_wood · Poly Haven · Rob Tuytel</a></li>
