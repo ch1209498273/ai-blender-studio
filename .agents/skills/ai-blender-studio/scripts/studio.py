@@ -596,7 +596,8 @@ def main(argv=None):
             [str(exe), "--version"], text=True, timeout=30
         ).splitlines()[0]
         state = snapshot(out)
-        result = dict(version=VERSION, blender=version, executable=str(exe), resources_mib=state)
+        result = dict(version=VERSION, status="ok", blender=version, executable=str(exe),
+                      resources_mib=state)
         if not version.startswith("Blender 4.5."):
             raise ValueError("Use Blender 4.5 LTS. Found " + version)
         try:

@@ -14,6 +14,7 @@ license: GPL-3.0-or-later
 - 用一句话描述画面里会发生什么，选一个最能证明它的动作或机位。史实或参考照片会改变构造时，按需用同级 `historical-scene-research`。大型世界和预算参见[制作约定](references/production.md)。
 - 下文的 `studio.py` 指本文件旁 `scripts/studio.py` 的绝对路径。在用户项目目录执行，输出放在项目内，不写进技能目录。Python 3.11+。有本地虚拟环境就用它，或使用 Blender 4.5 附带的 Python。先跑 `python studio.py doctor --out runs`。找不到 Blender 先查本机已有安装，命令可加 `--blender PATH`。非默认路径可本次进程设置 BLENDER_EXE。资源不足保留进度，别关用户应用或改全局配置。
 - 没有本机执行、文件或读图能力时，说明实际做到哪步。只能提供脚本时不要说已经渲染。没有 Blender 时仍可写好可编辑的场景脚本和说明。
+- 如果安装后检查返回 `blocked`，区分版本不兼容和暂时资源不足。后者说明当前可用量、预留量和差额，Windows 提交余量与物理内存分别说明。继续做脚本或审片记录等轻量工作，余量恢复后复检并接着上次有效进度做，不必重新安装。
 
 ## 新题材
 

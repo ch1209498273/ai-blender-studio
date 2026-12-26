@@ -87,6 +87,10 @@ class BudgetTests(unittest.TestCase):
         self.assertEqual(studio.preview_ram(None), 2048)
         self.assertEqual(studio.preview_ram(980), 1536)
         self.assertGreaterEqual(studio.preview_ram(2000), 2700)
+        with self.assertRaisesRegex(ValueError, "reserve 2048 MiB.+short by 2692 MiB"):
+            resources.budget(self.state | {"commit_available": 1404}, self.needs)
+        with self.assertRaisesRegex(ValueError, "usable budget 0 MiB, short by 2049 MiB"):
+            resources.budget(self.state | {"available": 6143}, self.needs)
 
     def test_short_clip_inclusive_bounds(self):
         self.assertEqual(studio.clip_frames([3, 6], 24), [3, 4, 5, 6])

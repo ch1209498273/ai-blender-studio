@@ -196,7 +196,11 @@ def budget(state, needs):
     if "commit_available" in state:
         headroom = state["commit_available"] - COMMIT_RESERVE
         if needs["ram"] > headroom:
-            raise ValueError(f"Windows commit: need {needs['ram']} MiB, available budget {headroom} MiB")
+            raise ValueError(
+                f"Windows commit: {state['commit_available']} MiB available, "
+                f"reserve {COMMIT_RESERVE} MiB, job needs {needs['ram']} MiB, "
+                f"short by {needs['ram'] - headroom} MiB"
+            )
         limits["ram"] = min(limits["ram"], headroom)
     card = state["gpu"]
     if needs["gpu"]:
@@ -209,7 +213,15 @@ def budget(state, needs):
         limits["gpu"] = min(card["total"] * 3 // 4, card["total"] - card["used"] - GPU_RESERVE)
     for key, required in needs.items():
         if required > limits[key]:
-            raise ValueError(f"{key}: need {required} MiB, available budget {limits[key]} MiB")
+            free, reserve = {
+                "ram": (state["available"], RAM_RESERVE),
+                "disk": (state["disk"], DISK_RESERVE),
+                "gpu": (card["total"] - card["used"] if card else 0, GPU_RESERVE),
+            }[key]
+            raise ValueError(
+                f"{key}: {free} MiB available, reserve {reserve} MiB, job needs {required} MiB, "
+                f"usable budget {max(0, limits[key])} MiB, short by {required - limits[key]} MiB"
+            )
     return limits
 
 
